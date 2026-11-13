@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raouf Roshdy, MD — Scientific Publications</title>
+<meta name="description" content="Curated, deduplicated list of scientific publications by Dr. Raouf Roshdy (ORCID 0009-0001-4841-1656), Obstetrician-Gynecologist and medical AI researcher at the Egypt Health Foundation.">
+<meta name="author" content="Raouf Roshdy">
+<style>
+  :root {
+    --primary: #0b3d5c;
+    --primary-light: #1a5d8a;
+    --accent: #c9a227;
+    --accent-dark: #a88419;
+    --bg: #fafbfc;
+    --card-bg: #ffffff;
+    --text: #1f2933;
+    --text-muted: #5a6b7b;
+    --border: #e3e8ed;
+    --shadow: 0 1px 3px rgba(11,61,92,.06), 0 4px 12px rgba(11,61,92,.04);
+    --shadow-hover: 0 4px 14px rgba(11,61,92,.10), 0 12px 28px rgba(11,61,92,.08);
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--primary-light); text-decoration: none; }
+  a:hover { color: var(--primary); text-decoration: underline; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0b3d5c 0%, #1a5d8a 60%, #2a7daa 100%);
+    color: #fff;
+    padding: 64px 24px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,.06) 0, transparent 40%),
+      radial-gradient(circle at 80% 0%, rgba(201,162,39,.10) 0, transparent 35%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; gap: 32px; align-items: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .hero-avatar {
+    width: 120px; height: 120px; flex: 0 0 auto;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; font-weight: 700; color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    border: 3px solid rgba(255,255,255,.25);
+    letter-spacing: 1px;
+  }
+  .hero-text { flex: 1 1 360px; min-width: 280px; }
+  .hero-text h1 {
+    margin: 0 0 6px;
+    font-size: 34px; font-weight: 700;
+    letter-spacing: -.5px;
+  }
+  .hero-text .title-line {
+    font-size: 16px; color: rgba(255,255,255,.85);
+    margin-bottom: 4px;
+  }
+  .hero-text .affil {
+    font-size: 14px; color: rgba(255,255,255,.75);
+    margin-bottom: 18px;
+  }
+  .hero-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-badge {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 7px 14px; border-radius: 999px;
+    font-size: 13px; color: #fff;
+    backdrop-filter: blur(4px);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .hero-badge a { color: #fff; }
+  .hero-badge:hover { background: rgba(255,255,255,.18); }
+  .orcid-icon {
+    width: 16px; height: 16px; display: inline-block; vertical-align: middle;
+  }
+
+  /* Stats strip */
+  .stats {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+  }
+  .stats-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; gap: 36px; flex-wrap: wrap; justify-content: center;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-size: 28px; font-weight: 700; color: var(--primary);
+    line-height: 1.1;
+  }
+  .stat-label {
+    font-size: 12px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: .6px;
+    margin-top: 2px;
+  }
+
+  /* Main */
+  .container {
+    max-width: 1100px; margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* About */
+  .about {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 36px;
+    box-shadow: var(--shadow);
+  }
+  .about h2 {
+    margin: 0 0 12px;
+    color: var(--primary);
+    font-size: 20px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 8px;
+    display: inline-block;
+  }
+  .about p {
+    margin: 8px 0;
+    color: var(--text);
+  }
+  .research-tags {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .tag {
+    background: #eef4f8;
+    color: var(--primary);
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    border: 1px solid #d6e3ec;
+  }
+
+  /* Controls */
+  .controls {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(250,251,252,.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .search-row {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1 1 280px; position: relative;
+  }
+  .search-box svg {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px; color: var(--text-muted);
+  }
+  .search-box input {
+    width: 100%;
+    padding: 11px 14px 11px 40px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 15px;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search-box input:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(26,93,138,.12);
+  }
+  .filter-chips {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .chip {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--primary-light); color: var(--primary); }
+  .chip.active {
+    background: var(--primary); color: #fff;
+    border-color: var(--primary);
+  }
+  .result-count {
+    font-size: 13px; color: var(--text-muted);
+    margin-top: 10px;
+  }
+  .result-count b { color: var(--text); }
+
+  /* Publication list */
+  .pub-list { display: flex; flex-direction: column; gap: 14px; }
+  .pub-entry {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    display: flex; gap: 18px;
+    box-shadow: var(--shadow);
+    transition: box-shadow .2s, transform .2s, border-color .2s;
+    border-left: 3px solid transparent;
+  }
+  .pub-entry:hover {
+    box-shadow: var(--shadow-hover);
+    border-left-color: var(--accent);
+  }
+  .pub-num {
+    flex: 0 0 36px;
+    font-size: 22px; font-weight: 700;
+    color: var(--border);
+    text-align: center;
+    line-height: 1.2;
+  }
+  .pub-body { flex: 1; min-width: 0; }
+  .pub-meta-top {
+    display: flex; gap: 8px; align-items: center;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .5px;
+    padding: 3px 9px; border-radius: 4px;
+  }
+  .type-badge { background: #e8eef3; color: var(--primary); }
+  .type-journal-article { background: #e6f4ea; color: #1e7e34; }
+  .type-preprint { background: #fff4e6; color: #b26800; }
+  .type-conference-paper { background: #ede7f6; color: #5e35b1; }
+  .type-other { background: #e8eef3; color: var(--primary); }
+  .type-software { background: #fce4ec; color: #ad1457; }
+  .year-badge {
+    font-size: 12px; font-weight: 600;
+    color: var(--text-muted);
+    background: #f1f4f7;
+    padding: 3px 9px; border-radius: 4px;
+  }
+  .pub-title {
+    margin: 0 0 6px;
+    font-size: 17px; line-height: 1.4;
+    color: var(--text); font-weight: 600;
+  }
+  .pub-venue {
+    font-size: 14px; color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .note {
+    font-size: 13px; color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .pub-links {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .pub-link {
+    display: inline-block;
+    background: #f1f5f9;
+    color: var(--primary-light);
+    border: 1px solid #d6e3ec;
+    padding: 5px 11px; border-radius: 5px;
+    font-size: 12px; font-weight: 500;
+    transition: all .15s;
+  }
+  .pub-link:hover {
+    background: var(--primary); color: #fff;
+    border-color: var(--primary);
+    text-decoration: none;
+  }
+  .pub-link.primary {
+    background: var(--primary); color: #fff;
+    border-color: var(--primary);
+  }
+  .pub-link.primary:hover {
+    background: var(--primary-light);
+  }
+  .doi {
+    display: inline-block;
+    font-size: 12px; color: var(--text-muted);
+    margin-top: 8px;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+  }
+  .muted { color: var(--text-muted); font-size: 13px; font-style: italic; }
+
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 15px;
+    display: none;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--primary);
+    color: rgba(255,255,255,.8);
+    padding: 32px 24px;
+    text-align: center;
+    font-size: 13px;
+  }
+  footer a { color: #fff; }
+  footer .foot-orcid {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 8px;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hero-inner { flex-direction: column; text-align: center; }
+    .hero-avatar { margin: 0 auto; }
+    .hero-badges { justify-content: center; }
+    .hero-text h1 { font-size: 26px; }
+    .pub-entry { flex-direction: column; gap: 8px; padding: 16px; }
+    .pub-num { display: none; }
+    .container { padding: 28px 16px 60px; }
+    .stats-inner { gap: 20px; }
+  }
+
+  @media print {
+    .hero, .controls, .stats, footer { display: none; }
+    .pub-entry { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-avatar">RR</div>
+    <div class="hero-text">
+      <h1>Raouf Roshdy, MD</h1>
+      <div class="title-line">Obstetrician-Gynecologist · Medical AI Researcher · Reproductive Health Consultant</div>
+      <div class="affil">Egypt Health Foundation, Cairo, Egypt</div>
+      <div class="hero-badges">
+        <span class="hero-badge">
+          <svg class="orcid-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM72.4 70.7c5.6 0 10.2 4.6 10.2 10.2s-4.6 10.2-10.2 10.2-10.2-4.6-10.2-10.2 4.6-10.2 10.2-10.2zM64 105.5h17v87.5H64v-87.5zm44.4 0h16.3v11.9h.2c2.3-4 7.8-12.3 19.2-12.3 12.7 0 22 8.3 22 26.2v61.7h-17v-56.8c0-8.4-3-14.2-10.5-14.2-5.7 0-9.1 3.8-10.6 7.5-.5 1.3-.7 3.2-.7 5.1v58.4h-17v-87.5z"/></svg>
+          <a href="https://orcid.org/0009-0001-4841-1656" target="_blank" rel="noopener">ORCID 0009-0001-4841-1656</a>
+        </span>
+        <span class="hero-badge">
+          <a href="https://scholar.google.com/citations?user=oyjPJq8AAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar ↗</a>
+        </span>
+        <span class="hero-badge">
+          <a href="https://www.researchgate.net/profile/Raouf-Roshdy" target="_blank" rel="noopener">ResearchGate ↗</a>
+        </span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-num">37</div><div class="stat-label">Publications</div></div>
+    <div class="stat"><div class="stat-num">11</div><div class="stat-label">Journal Articles</div></div>
+    <div class="stat"><div class="stat-num">12</div><div class="stat-label">Preprints</div></div>
+    <div class="stat"><div class="stat-num">12</div><div class="stat-label">Reports &amp; Conference</div></div>
+    <div class="stat"><div class="stat-num">2023–2026</div><div class="stat-label">Active Years</div></div>
+  </div>
+</section>
+
+<main class="container">
+
+  <section class="about">
+    <h2>About the Researcher</h2>
+    <p>Dr. Raouf Roshdy is a physician and reproductive-health consultant affiliated with the <strong>Egypt Health Foundation</strong> in Cairo, Egypt. His research focuses on the integration of artificial intelligence into obstetrics, gynecology and reproductive medicine — spanning AI-assisted diagnosis of endometriosis, IVF outcome prediction, generative AI for medical education, and digital health for women's health equity.</p>
+    <p>Beyond AI, his work addresses maternal-health systems (obstetric violence, midlife sexual health, vaginal restoration after delivery), nutraceuticals in female sexual dysfunction, environmental contributors to infertility (fine particulate matter), and the digital restoration of ancient Egyptian medical papyri.</p>
+    <div class="research-tags">
+      <span class="tag">Artificial Intelligence in Medicine</span>
+      <span class="tag">Obstetrics &amp; Gynecology</span>
+      <span class="tag">Reproductive Medicine / IVF</span>
+      <span class="tag">Endometriosis</span>
+      <span class="tag">Maternal Health</span>
+      <span class="tag">Female Sexual Dysfunction</span>
+      <span class="tag">Medical Education</span>
+      <span class="tag">Digital Health</span>
+    </div>
+  </section>
+
+  <section class="controls" id="controls">
+    <div class="search-row">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="search" placeholder="Search by title, journal, topic or year…" autocomplete="off" aria-label="Search publications">
+      </div>
+      <div class="filter-chips" role="group" aria-label="Filter by type">
+        <span class="chip active" data-filter="all">All</span>
+        <span class="chip" data-filter="journal-article">Journal Articles</span>
+        <span class="chip" data-filter="preprint">Preprints</span>
+        <span class="chip" data-filter="conference-paper">Conference</span>
+        <span class="chip" data-filter="other">Reports</span>
+        <span class="chip" data-filter="software">Software</span>
+      </div>
+    </div>
+    <div class="result-count" id="count">Showing <b id="countNum">37</b> of 37 publications</div>
+  </section>
+
+  <div class="pub-list" id="pubList">
+
+    <article class="pub-entry" data-type="journal-article" data-year="2026">
+      <div class="pub-num">1</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2026-11</span>
+        </div>
+        <h3 class="pub-title">Ambient Fine Particulate Matter and Assisted Reproduction: A Narrative Review of Gamete, Implantation and Fetal Evidence</h3>
+        <div class="pub-venue">Biomedical Journal of Scientific &amp; Technical Research (Biomedgrid)</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://figshare.com/articles/journal_contribution/Review_Article_Copyright_All_rights_are_reserved_by_Raouf_Roshdy_Ambient_Fine_Particulate_Matter_and_Assisted_Reproduction_A_Narrative_Review_of_Gamete_Implantation_and_Fetal_Evidence/34962346" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.34962346" target="_blank" rel="noopener">DOI ↗</a> <a class="pub-link" href="https://biomedgrid.com/fulltext/volume32/ambient-fine-particulate-matter-and-assisted.004199.php" target="_blank" rel="noopener">Biomedgrid ↗</a></div>
+        <span class="doi">DOI: 10.6084/m9.figshare.34962346</span>
+        <span class="search-text" hidden>ambient fine particulate matter and assisted reproduction: a narrative review of gamete, implantation and fetal evidence biomedical journal of scientific &amp; technical research (biomedgrid) 10.6084/m9.figshare.34962346 journal article  2026-11</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2026">
+      <div class="pub-num">2</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2026-10</span>
+        </div>
+        <h3 class="pub-title">Healing Beyond Tissue: Relational Well-Being, Psychosexual Stability, Body Image, Stress Biology, and Postoperative Outcomes in Aesthetic Gynecology. A Narrative Review &amp; Psychoneuroimmunological Framework</h3>
+        <div class="pub-venue">Figshare Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://figshare.com/articles/journal_contribution/Healing_Beyond_Tissue_Relational_Well-Being_Psychosexual_Stability_Body_Image_Stress_Biology_and_Postoperative_Outcomes_in_Aesthetic_Gynecology_A_Narrative_Review_Psychoneuroimmunological_Framework/34789977" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.34789977" target="_blank" rel="noopener">DOI ↗</a></div>
+        <span class="doi">DOI: 10.6084/m9.figshare.34789977</span>
+        <span class="search-text" hidden>healing beyond tissue: relational well-being, psychosexual stability, body image, stress biology, and postoperative outcomes in aesthetic gynecology. a narrative review &amp; psychoneuroimmunological framework figshare preprint 10.6084/m9.figshare.34789977 journal article  2026-10</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2026">
+      <div class="pub-num">3</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2026-10</span>
+        </div>
+        <h3 class="pub-title">Self-Reported Use, Attitudes, and Practices of Medical Professionals Toward Generative Artificial Intelligence in Clinical Settings: A Cross-Sectional Study in Egypt</h3>
+        <div class="pub-venue">Evidence Based Women&#x27;s Health Journal (Vol. 16, 2026)</div>
+        <div class="note">Co-authored with Rania Anwar Mohamed, Youssef Elnemr, Ahmed F. Galal</div>
+        <div class="pub-links"><a class="pub-link primary" href="https://ebwhj.journals.ekb.eg/article_533652.html" target="_blank" rel="noopener">Publisher (DOI) ↗</a> <a class="pub-link" href="https://doi.org/10.21608/ebwhj.2026.512202.1609" target="_blank" rel="noopener">DOI ↗</a> <a class="pub-link" href="https://ebwhj.journals.ekb.eg/article_533652_ef649c12e4cc8f261b83d3c82026f445.pdf" target="_blank" rel="noopener">Journal ↗</a> <a class="pub-link" href="https://www.researchgate.net/publication/416239417" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.21608/ebwhj.2026.512202.1609</span>
+        <span class="search-text" hidden>self-reported use, attitudes, and practices of medical professionals toward generative artificial intelligence in clinical settings: a cross-sectional study in egypt evidence based women&#x27;s health journal (vol. 16, 2026) 10.21608/ebwhj.2026.512202.1609 journal article co-authored with rania anwar mohamed, youssef elnemr, ahmed f. galal 2026-10</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2026">
+      <div class="pub-num">4</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2026-08</span>
+        </div>
+        <h3 class="pub-title">Vaginal Restoration After Vaginal Delivery: A Commentary Review Regarding Pathophysiology, Assessment, Evidence-Based Management, Surgical Techniques and Outcomes</h3>
+        <div class="pub-venue">Opastpublishers – Biomedical Science and Clinical Research</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://www.opastpublishers.com/open-access-articles/vaginal-restoration-after-vaginal-delivery-commentary-review-regarding-pathophysiology-assessment-evidencebased-manageme.pdf" target="_blank" rel="noopener">Publisher ↗</a></div>
+        
+        <span class="search-text" hidden>vaginal restoration after vaginal delivery: a commentary review regarding pathophysiology, assessment, evidence-based management, surgical techniques and outcomes opastpublishers – biomedical science and clinical research  journal article  2026-08</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2026">
+      <div class="pub-num">5</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2026-07</span>
+        </div>
+        <h3 class="pub-title">Confronting the Structural Crisis in Maternal Healthcare: A Global Commentary on Obstetric Violence and Path to Reform</h3>
+        <div class="pub-venue">Aswan Africa Obstetrics and Gynecology Journal</div>
+        <div class="note">Published in Aswan Africa Obstetrics and Gynecology Journal</div>
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.21608/aaogj.2026.508519.1041" target="_blank" rel="noopener">Publisher (DOI) ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.33115868" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.32978198.v1" target="_blank" rel="noopener">Figshare ↗</a></div>
+        <span class="doi">DOI: 10.21608/aaogj.2026.508519.1041</span>
+        <span class="search-text" hidden>confronting the structural crisis in maternal healthcare: a global commentary on obstetric violence and path to reform aswan africa obstetrics and gynecology journal 10.21608/aaogj.2026.508519.1041 journal article published in aswan africa obstetrics and gynecology journal 2026-07</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2026">
+      <div class="pub-num">6</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2026-07</span>
+        </div>
+        <h3 class="pub-title">Synergistic Potential of Nutraceuticals in Female Sexual Dysfunction: A Mechanistic Rationale and Proposed Translational Research Program</h3>
+        <div class="pub-venue">Archives of Gynaecology and Women Health</div>
+        <div class="note">Published in Archives of Gynaecology and Women Health</div>
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.5281/zenodo.21373165" target="_blank" rel="noopener">Zenodo ↗</a> <a class="pub-link" href="https://doi.org/10.13140/rg.2.2.25013.38888" target="_blank" rel="noopener">DOI ↗</a></div>
+        <span class="doi">DOI: 10.5281/zenodo.21373165</span>
+        <span class="search-text" hidden>synergistic potential of nutraceuticals in female sexual dysfunction: a mechanistic rationale and proposed translational research program archives of gynaecology and women health 10.5281/zenodo.21373165 journal article published in archives of gynaecology and women health 2026-07</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2026">
+      <div class="pub-num">7</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2026-07</span>
+        </div>
+        <h3 class="pub-title">Primary Cutaneous Endometriosis of the Right Breast Skin Presenting with Cyclical Pain and Bleeding</h3>
+        <div class="pub-venue">Aswan Africa Obstetrics and Gynecology Journal</div>
+        <div class="note">Co-authored with Hassan Awad, Ahmed Hesham, Abdo Elswaisy</div>
+        <div class="pub-links"><a class="pub-link primary" href="https://aaogj.journals.ekb.eg/issue_62061_64359_Issue-2.html" target="_blank" rel="noopener">Journal (Egyptian Knowledge Bank) ↗</a></div>
+        
+        <span class="search-text" hidden>primary cutaneous endometriosis of the right breast skin presenting with cyclical pain and bleeding aswan africa obstetrics and gynecology journal  journal article co-authored with hassan awad, ahmed hesham, abdo elswaisy 2026-07</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="conference-paper" data-year="2026">
+      <div class="pub-num">8</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-conference-paper">Conference Paper</span>
+          <span class="year-badge">2026-07</span>
+        </div>
+        <h3 class="pub-title">Decoding the Machine: An Expanded Analytical Framework for Identifying Artificial Intelligence Authorship in Scientific Literature</h3>
+        <div class="pub-venue">LIBYA GYNE 2026</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://www.researchgate.net/publication/410698783_Decoding_the_Machine_An_Expanded_Analytical_Framework_for_Identifying_Artificial_Intelligence_Authorship_in_Scientific_Literature" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        
+        <span class="search-text" hidden>decoding the machine: an expanded analytical framework for identifying artificial intelligence authorship in scientific literature libya gyne 2026  conference paper  2026-07</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2026">
+      <div class="pub-num">9</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2026-05</span>
+        </div>
+        <h3 class="pub-title">The Inflection Point: Navigating the AI Revolution in Urogynecology</h3>
+        <div class="pub-venue">Figshare Preprint</div>
+        <div class="note">Narrative Review</div>
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.6084/m9.figshare.32309931.v1" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.32309922" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.13140/rg.2.2.36456.23043" target="_blank" rel="noopener">DOI ↗</a></div>
+        <span class="doi">DOI: 10.6084/m9.figshare.32309931.v1</span>
+        <span class="search-text" hidden>the inflection point: navigating the ai revolution in urogynecology figshare preprint 10.6084/m9.figshare.32309931.v1 article / report narrative review 2026-05</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2026">
+      <div class="pub-num">10</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2026-04</span>
+        </div>
+        <h3 class="pub-title">Hallucinated Citations in Academic Writing: Risks, Mechanisms, and Strategies for Prevention</h3>
+        <div class="pub-venue">Figshare Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.6084/m9.figshare.31940763.v2" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.31940763.v1" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.13140/rg.2.2.24270.63048" target="_blank" rel="noopener">DOI ↗</a></div>
+        <span class="doi">DOI: 10.6084/m9.figshare.31940763.v2</span>
+        <span class="search-text" hidden>hallucinated citations in academic writing: risks, mechanisms, and strategies for prevention figshare preprint 10.6084/m9.figshare.31940763.v2 preprint  2026-04</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2026">
+      <div class="pub-num">11</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2026-04</span>
+        </div>
+        <h3 class="pub-title">Artificial Intelligence in Healthcare: A Systematic Review of the Evidence on Patient Outcomes, Diagnostic Accuracy, and Safety</h3>
+        <div class="pub-venue">Figshare Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.6084/m9.figshare.32098240.v2" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.32098240.v1" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.13140/rg.2.2.16292.44161" target="_blank" rel="noopener">DOI ↗</a></div>
+        <span class="doi">DOI: 10.6084/m9.figshare.32098240.v2</span>
+        <span class="search-text" hidden>artificial intelligence in healthcare: a systematic review of the evidence on patient outcomes, diagnostic accuracy, and safety figshare preprint 10.6084/m9.figshare.32098240.v2 preprint  2026-04</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2026">
+      <div class="pub-num">12</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2026-03</span>
+        </div>
+        <h3 class="pub-title">Precision Endometriosis Diagnostics</h3>
+        <div class="pub-venue">Zenodo</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.5281/zenodo.19008486" target="_blank" rel="noopener">Zenodo ↗</a></div>
+        <span class="doi">DOI: 10.5281/zenodo.19008486</span>
+        <span class="search-text" hidden>precision endometriosis diagnostics zenodo 10.5281/zenodo.19008486 preprint  2026-03</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2026">
+      <div class="pub-num">13</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2026-01</span>
+        </div>
+        <h3 class="pub-title">Leveraging Generative AI and Large Language Models for Medical Education and Evidence-Based Medicine</h3>
+        <div class="pub-venue">Evidence Based Women&#x27;s Health Journal</div>
+        <div class="note">Published in Evidence Based Women&#x27;s Health Journal</div>
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.21608/ebwhj.2026.502164.1594" target="_blank" rel="noopener">Publisher (DOI) ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.33115892.v1" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.32747790" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://ebwhj.journals.ekb.eg/article_510536_c307a91dc3440d8bd1c006288214ee02.pdf" target="_blank" rel="noopener">Journal ↗</a></div>
+        <span class="doi">DOI: 10.21608/ebwhj.2026.502164.1594</span>
+        <span class="search-text" hidden>leveraging generative ai and large language models for medical education and evidence-based medicine evidence based women&#x27;s health journal 10.21608/ebwhj.2026.502164.1594 journal article published in evidence based women&#x27;s health journal 2026-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2026">
+      <div class="pub-num">14</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2026-01</span>
+        </div>
+        <h3 class="pub-title">The Role of Artificial Intelligence in Infertility Management: A Systematic Review of Current Applications and Future Directions</h3>
+        <div class="pub-venue">Figshare Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.6084/m9.figshare.31251349.v1" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.33073163" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.13140/rg.2.2.29243.68642" target="_blank" rel="noopener">DOI ↗</a></div>
+        <span class="doi">DOI: 10.6084/m9.figshare.31251349.v1</span>
+        <span class="search-text" hidden>the role of artificial intelligence in infertility management: a systematic review of current applications and future directions figshare preprint 10.6084/m9.figshare.31251349.v1 preprint  2026-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2026">
+      <div class="pub-num">15</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2026-01</span>
+        </div>
+        <h3 class="pub-title">Why Every Gynecologist Needs to Understand Artificial Intelligence Today</h3>
+        <div class="pub-venue">Figshare Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.6084/m9.figshare.32191074.v2" target="_blank" rel="noopener">Figshare ↗</a></div>
+        <span class="doi">DOI: 10.6084/m9.figshare.32191074.v2</span>
+        <span class="search-text" hidden>why every gynecologist needs to understand artificial intelligence today figshare preprint 10.6084/m9.figshare.32191074.v2 preprint  2026-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2026">
+      <div class="pub-num">16</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2026-01</span>
+        </div>
+        <h3 class="pub-title">Navigating the Midlife Intimate Shift: A Biopsychosocial Framework for Reclaiming Desire and Connection After Fifty</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.16378.86728" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.16378.86728</span>
+        <span class="search-text" hidden>navigating the midlife intimate shift: a biopsychosocial framework for reclaiming desire and connection after fifty researchgate preprint 10.13140/rg.2.2.16378.86728 article / report  2026-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2026">
+      <div class="pub-num">17</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2026-01</span>
+        </div>
+        <h3 class="pub-title">PM2.5 and Reproduction</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.30011.27688" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.30011.27688</span>
+        <span class="search-text" hidden>pm2.5 and reproduction researchgate preprint 10.13140/rg.2.2.30011.27688 article / report  2026-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2026">
+      <div class="pub-num">18</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2026-01</span>
+        </div>
+        <h3 class="pub-title">Probiotics in ICSI</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.24906.73924" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.24906.73924</span>
+        <span class="search-text" hidden>probiotics in icsi researchgate preprint 10.13140/rg.2.2.24906.73924 article / report  2026-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2025">
+      <div class="pub-num">19</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2025-12</span>
+        </div>
+        <h3 class="pub-title">Rectal Ultrasound (TRU) in Embryo Transfer (ET) for ICSI in Specific Populations</h3>
+        <div class="pub-venue">External</div>
+        <div class="note">Published in Aswan Africa Obstetrics and Gynecology Journal</div>
+        <div class="pub-links"><a class="pub-link primary" href="https://aaogj.journals.ekb.eg/article_456818.html" target="_blank" rel="noopener">Journal (Egyptian Knowledge Bank) ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.33115862.v1" target="_blank" rel="noopener">Figshare ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.30858077.v1" target="_blank" rel="noopener">Figshare ↗</a></div>
+        
+        <span class="search-text" hidden>rectal ultrasound (tru) in embryo transfer (et) for icsi in specific populations external  journal article published in aswan africa obstetrics and gynecology journal 2025-12</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2025">
+      <div class="pub-num">20</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2025-11</span>
+        </div>
+        <h3 class="pub-title">Medicine in Ancient Egypt: A Comprehensive Study</h3>
+        <div class="pub-venue">Aswan Africa Obstetrics and genecology Journal</div>
+        <div class="note">Published in Aswan Africa Obstetrics and Gynecology Journal</div>
+        <div class="pub-links"><a class="pub-link primary" href="https://aaogj.journals.ekb.eg/article_431003.html" target="_blank" rel="noopener">Journal (Egyptian Knowledge Bank) ↗</a> <a class="pub-link" href="https://doi.org/10.6084/m9.figshare.33115856" target="_blank" rel="noopener">Figshare ↗</a></div>
+        
+        <span class="search-text" hidden>medicine in ancient egypt: a comprehensive study aswan africa obstetrics and genecology journal  journal article published in aswan africa obstetrics and gynecology journal 2025-11</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2025">
+      <div class="pub-num">21</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">AI Predictive Models in In Vitro Fertilization: A Critical Appraisal of Clinical Efficacy and Cost-Effectiveness</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.17184.44809" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.17184.44809</span>
+        <span class="search-text" hidden>ai predictive models in in vitro fertilization: a critical appraisal of clinical efficacy and cost-effectiveness researchgate preprint 10.13140/rg.2.2.17184.44809 preprint  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2025">
+      <div class="pub-num">22</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">AI-Powered Logical Reconstruction of Ancient Papyri: A Case Study on the Ipuwer Papyrus</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.20392.28163" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.20392.28163</span>
+        <span class="search-text" hidden>ai-powered logical reconstruction of ancient papyri: a case study on the ipuwer papyrus researchgate preprint 10.13140/rg.2.2.20392.28163 preprint  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2025">
+      <div class="pub-num">23</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">Common Misconceptions and Myths about Artificial Intelligence</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.19240.48648" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.19240.48648</span>
+        <span class="search-text" hidden>common misconceptions and myths about artificial intelligence researchgate preprint 10.13140/rg.2.2.19240.48648 preprint  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2025">
+      <div class="pub-num">24</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">Evaluating whether cryopreservation-thawing followed by post-thaw sperm selection improves ICSI outcomes compared to fresh sperm protocols</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.34980.13440" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.34980.13440</span>
+        <span class="search-text" hidden>evaluating whether cryopreservation-thawing followed by post-thaw sperm selection improves icsi outcomes compared to fresh sperm protocols researchgate preprint 10.13140/rg.2.2.34980.13440 preprint  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2025">
+      <div class="pub-num">25</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">First academic Ai Trial for Papyrus Restoration</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.24329.35684" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.24329.35684</span>
+        <span class="search-text" hidden>first academic ai trial for papyrus restoration researchgate preprint 10.13140/rg.2.2.24329.35684 preprint  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2025">
+      <div class="pub-num">26</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">The use of AI to achieve security &amp; safety for minors and females in app-dependent ride-hailing in Egypt</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.27119.09124" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.27119.09124</span>
+        <span class="search-text" hidden>the use of ai to achieve security &amp; safety for minors and females in app-dependent ride-hailing in egypt researchgate preprint 10.13140/rg.2.2.27119.09124 preprint  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="preprint" data-year="2025">
+      <div class="pub-num">27</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-preprint">Preprint</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">AI-Driven Personalized Medicine: Advancements, Challenges, and Future Directions</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.18551.53927" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.18551.53927</span>
+        <span class="search-text" hidden>ai-driven personalized medicine: advancements, challenges, and future directions researchgate preprint 10.13140/rg.2.2.18551.53927 preprint  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2025">
+      <div class="pub-num">28</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">AI-Driven Pregnancy Monitoring: A Scientific Hypothesis for Future Evaluation</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.10778.96963" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.10778.96963</span>
+        <span class="search-text" hidden>ai-driven pregnancy monitoring: a scientific hypothesis for future evaluation researchgate preprint 10.13140/rg.2.2.10778.96963 article / report  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2025">
+      <div class="pub-num">29</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">D-Chiro-Myo Inositol Versus Metformin</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.30728.12805" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.30728.12805</span>
+        <span class="search-text" hidden>d-chiro-myo inositol versus metformin researchgate preprint 10.13140/rg.2.2.30728.12805 article / report  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2025">
+      <div class="pub-num">30</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">GPT-5 in Medical Diagnostics Reducing Errors Through Advanced AI Prompting</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.20954.25289" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.20954.25289</span>
+        <span class="search-text" hidden>gpt-5 in medical diagnostics reducing errors through advanced ai prompting researchgate preprint 10.13140/rg.2.2.20954.25289 article / report  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2025">
+      <div class="pub-num">31</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">Low Intensity Extracorporeal Shock Wave Therapy as a Novel Treatment for Stress Urinary Incontinence</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.29852.40321" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.29852.40321</span>
+        <span class="search-text" hidden>low intensity extracorporeal shock wave therapy as a novel treatment for stress urinary incontinence researchgate preprint 10.13140/rg.2.2.29852.40321 article / report  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="2025">
+      <div class="pub-num">32</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">2025-01</span>
+        </div>
+        <h3 class="pub-title">The AI Revolution in Medicine: Navigating the Frontier of Sexual &amp; Reproductive Health</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/rg.2.2.10748.19844" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/rg.2.2.10748.19844</span>
+        <span class="search-text" hidden>the ai revolution in medicine: navigating the frontier of sexual &amp; reproductive health researchgate preprint 10.13140/rg.2.2.10748.19844 article / report  2025-01</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="journal-article" data-year="2023">
+      <div class="pub-num">33</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-journal-article">Journal Article</span>
+          <span class="year-badge">2023-12</span>
+        </div>
+        <h3 class="pub-title">Expert consensus on the role of supplementation in obstetrics and gynecology using modified delphi method</h3>
+        <div class="pub-venue">Archives of Gynecology and Obstetrics</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="http://dx.doi.org/10.1007/s00404-023-07310-3" target="_blank" rel="noopener">Publisher (DOI) ↗</a></div>
+        <span class="doi">DOI: 10.1007/s00404-023-07310-3</span>
+        <span class="search-text" hidden>expert consensus on the role of supplementation in obstetrics and gynecology using modified delphi method archives of gynecology and obstetrics 10.1007/s00404-023-07310-3 journal article  2023-12</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="">
+      <div class="pub-num">34</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">n.d.</span>
+        </div>
+        <h3 class="pub-title">The Role of Artificial Intelligence in Infertility Management: A Narrative Overview of Current Applications and Future Directions</h3>
+        <div class="pub-venue">ResearchGate Preprint</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.13140/RG.2.2.33816.15360" target="_blank" rel="noopener">ResearchGate ↗</a></div>
+        <span class="doi">DOI: 10.13140/RG.2.2.33816.15360</span>
+        <span class="search-text" hidden>the role of artificial intelligence in infertility management: a narrative overview of current applications and future directions researchgate preprint 10.13140/rg.2.2.33816.15360 article / report  n.d.</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="other" data-year="">
+      <div class="pub-num">35</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-other">Article / Report</span>
+          <span class="year-badge">n.d.</span>
+        </div>
+        <h3 class="pub-title">The Role of Artificial Intelligence in Revolutionizing Endometriosis Diagnosis and Clinical Pathology: A Commentary Review of New Biomarkers (2020-2026)</h3>
+        <div class="pub-venue">Biomedical Journal of Scientific &amp; Technical Research (BJSTR)</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.26717/BJSTR.2026.66.010350" target="_blank" rel="noopener">BJSTR ↗</a> <a class="pub-link" href="https://biomedres.us/pdfs/BJSTR.MS.ID.010350.pdf" target="_blank" rel="noopener">BJSTR PDF ↗</a></div>
+        <span class="doi">DOI: 10.26717/BJSTR.2026.66.010350</span>
+        <span class="search-text" hidden>the role of artificial intelligence in revolutionizing endometriosis diagnosis and clinical pathology: a commentary review of new biomarkers (2020-2026) biomedical journal of scientific &amp; technical research (bjstr) 10.26717/bjstr.2026.66.010350 article / report  n.d.</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="software" data-year="">
+      <div class="pub-num">36</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-software">Software / Code</span>
+          <span class="year-badge">n.d.</span>
+        </div>
+        <h3 class="pub-title">roroleaks/clinical-question-app: Aipico</h3>
+        <div class="pub-venue">Zenodo</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.5281/zenodo.22170007" target="_blank" rel="noopener">Zenodo ↗</a></div>
+        <span class="doi">DOI: 10.5281/zenodo.22170007</span>
+        <span class="search-text" hidden>roroleaks/clinical-question-app: aipico zenodo 10.5281/zenodo.22170007 software / code  n.d.</span>
+      </div>
+    </article>
+
+    <article class="pub-entry" data-type="software" data-year="">
+      <div class="pub-num">37</div>
+      <div class="pub-body">
+        <div class="pub-meta-top">
+          <span class="badge type-badge type-software">Software / Code</span>
+          <span class="year-badge">n.d.</span>
+        </div>
+        <h3 class="pub-title">roroleaks/limitless-eve: Limitless AI Clinical Assistant</h3>
+        <div class="pub-venue">Zenodo</div>
+        
+        <div class="pub-links"><a class="pub-link primary" href="https://doi.org/10.5281/zenodo.22774420" target="_blank" rel="noopener">Zenodo ↗</a></div>
+        <span class="doi">DOI: 10.5281/zenodo.22774420</span>
+        <span class="search-text" hidden>roroleaks/limitless-eve: limitless ai clinical assistant zenodo 10.5281/zenodo.22774420 software / code  n.d.</span>
+      </div>
+    </article>
+  </div>
+
+  <div class="no-results" id="noResults">
+    No publications match your search. Try a different keyword or filter.
+  </div>
+
+</main>
+
+<footer>
+  <div>Scientific publications of <strong>Raouf Roshdy, MD</strong></div>
+  <div>Sourced from ORCID, journal platforms and preprint servers · Deduplicated · Updated November 2026</div>
+  <div class="foot-orcid">
+    <svg class="orcid-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM72.4 70.7c5.6 0 10.2 4.6 10.2 10.2s-4.6 10.2-10.2 10.2-10.2-4.6-10.2-10.2 4.6-10.2 10.2-10.2zM64 105.5h17v87.5H64v-87.5zm44.4 0h16.3v11.9h.2c2.3-4 7.8-12.3 19.2-12.3 12.7 0 22 8.3 22 26.2v61.7h-17v-56.8c0-8.4-3-14.2-10.5-14.2-5.7 0-9.1 3.8-10.6 7.5-.5 1.3-.7 3.2-.7 5.1v58.4h-17v-87.5z"/></svg>
+    <a href="https://orcid.org/0009-0001-4841-1656" target="_blank" rel="noopener">orcid.org/0009-0001-4841-1656</a>
+  </div>
+</footer>
+
+<script>
+(function() {
+  const search = document.getElementById('search');
+  const chips = document.querySelectorAll('.chip');
+  const entries = document.querySelectorAll('.pub-entry');
+  const noResults = document.getElementById('noResults');
+  const countNum = document.getElementById('countNum');
+  const totalCount = entries.length;
+  let activeFilter = 'all';
+
+  function applyFilters() {
+    const q = search.value.trim().toLowerCase();
+    let visible = 0;
+    entries.forEach(el => {
+      const text = el.querySelector('.search-text').textContent;
+      const type = el.getAttribute('data-type');
+      const typeMatch = activeFilter === 'all' || type === activeFilter;
+      const textMatch = !q || text.indexOf(q) !== -1;
+      if (typeMatch && textMatch) {
+        el.style.display = '';
+        visible++;
+      } else {
+        el.style.display = 'none';
+      }
+    });
+    countNum.textContent = visible;
+    noResults.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  search.addEventListener('input', applyFilters);
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeFilter = chip.getAttribute('data-filter');
+      applyFilters();
+    });
+  });
+
+  // Keyboard shortcut: '/' to focus search
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>
