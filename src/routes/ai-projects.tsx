@@ -17,6 +17,23 @@ export const Route = createFileRoute("/ai-projects")({
   component: AiProjects,
 });
 
+const zenodoSoftware = [
+  { title: "AIPICO — Clinical Question App", date: "Aug 2026", doi: "10.5281/zenodo.22170007" },
+  { title: "AIPICO App", date: "Oct 2026", doi: "10.5281/zenodo.23346957" },
+  { title: "AIMED", date: "Oct 2026", doi: "10.5281/zenodo.23346934" },
+  { title: "AIFV v2.1", date: "Oct 2026", doi: "10.5281/zenodo.23346889" },
+  { title: "Limitless AI Clinical Assistant", date: "Sep 2026", doi: "10.5281/zenodo.22774420" },
+  { title: "AMS Egypt", date: "Sep 2026", doi: "10.5281/zenodo.22898480" },
+  { title: "EHC Obstetric & Gynecology Guidelines Search", date: "Sep 2026", doi: "10.5281/zenodo.22898505" },
+  { title: "Free AI Tracker", date: "Sep 2026", doi: "10.5281/zenodo.22898411" },
+  { title: "RoroGPT", date: "Oct 2026", doi: "10.5281/zenodo.23346975" },
+];
+
+const zenodoPublications = [
+  { title: "Critical Scientific Appraisal of the GULF Law Proposal", date: "2026", doi: "10.5281/zenodo.22998263" },
+  { title: "Precision Endometriosis Diagnostics", date: "2026", doi: "10.5281/zenodo.19008487" },
+];
+
 function AiProjects() {
   return (
     <div className="medical-projects min-h-screen bg-background text-foreground">
@@ -68,6 +85,41 @@ function AiProjects() {
               Do not enter identifiable patient information.
             </p>
           </aside>
+        </section>
+
+        <section aria-labelledby="zenodo-title" className="mt-12">
+          <p className="mb-2 text-sm font-semibold text-accent-foreground">ARCHIVED CODE · CITABLE DOIs</p>
+          <h2 id="zenodo-title" className="text-2xl font-bold text-primary">Open-source releases on Zenodo</h2>
+          <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
+            Each project is archived on Zenodo with a permanent DOI, so the code can be cited
+            in publications and every release remains publicly accessible.
+          </p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {zenodoSoftware.map((item) => (
+              <li key={item.doi}>
+                <a href={`https://doi.org/${item.doi}`} target="_blank" rel="noopener noreferrer"
+                  className="flex h-full flex-col rounded-lg border border-border bg-card p-4 transition-colors hover:border-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="font-semibold text-card-foreground">{item.title}</span>
+                  <span className="mt-1 text-sm text-muted-foreground">{item.date}</span>
+                  <span className="mt-auto pt-3 text-sm text-primary underline underline-offset-4">
+                    doi.org/{item.doi} ↗
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="mt-8 text-lg font-semibold text-primary">Related Zenodo publications</h3>
+          <ul className="mt-3 space-y-2">
+            {zenodoPublications.map((item) => (
+              <li key={item.doi}>
+                <a href={`https://doi.org/${item.doi}`} target="_blank" rel="noopener noreferrer"
+                  className="text-primary underline underline-offset-4">
+                  {item.title} ({item.date}) ↗
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <p className="mt-8 text-center text-sm">
