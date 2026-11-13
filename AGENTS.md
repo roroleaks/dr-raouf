@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Display external project previews using a captured screenshot stored as a Lovable Assets pointer, with an outbound link; external sites can block embedding.

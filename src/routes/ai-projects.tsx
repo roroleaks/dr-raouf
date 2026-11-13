@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import suiteScreenshot from "@/assets/roshdy-med-suite-screenshot.png.asset.json";
 
 export const Route = createFileRoute("/ai-projects")({
   head: () => ({
@@ -16,39 +19,61 @@ export const Route = createFileRoute("/ai-projects")({
 
 function AiProjects() {
   return (
-    <div className="min-h-screen bg-[#f4f6f8] text-[#1c2b39]">
-      <header className="bg-[#0b3d5c] px-6 py-10 text-center text-white">
+    <div className="medical-projects min-h-screen bg-background text-foreground">
+      <header className="bg-primary px-6 py-10 text-center text-primary-foreground">
         <h1 className="text-3xl font-bold">AI Medical Projects</h1>
-        <p className="mt-2 text-sm text-white/80">
-          Clinical AI tools built by Raouf Roshdy, MD
+        <p className="mt-2 text-sm text-primary-foreground/80">
+          Raouf Roshdy, MD · Clinical AI & Biomedical Research
         </p>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-10">
-        <a
-          href="https://roshdy-med-suite.vercel.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block rounded-xl border border-[#d8e0e7] bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-semibold text-[#0b3d5c]">Roshdy Med Suite</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#4a5a68]">
-                A suite of AI-powered medical tools for clinical practice and research.
-              </p>
-            </div>
-            <span className="shrink-0 rounded-full bg-[#c9a227] px-3 py-1 text-xs font-semibold text-white">
-              Live ↗
-            </span>
+      <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
+        <section aria-labelledby="suite-title">
+          <p className="mb-2 text-sm font-semibold text-accent-foreground">RESEARCH · EVIDENCE · CLINICAL SUPPORT</p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 id="suite-title" className="text-2xl font-bold text-primary">Roshdy Med Suite — AIMed</h2>
+            <Button asChild size="lg">
+              <a href="https://roshdy-med-suite.vercel.app/" target="_blank" rel="noopener noreferrer">
+                Explore the projects <ArrowUpRight aria-hidden="true" />
+              </a>
+            </Button>
           </div>
-          <p className="mt-4 text-sm font-medium text-[#c9a227]">roshdy-med-suite.vercel.app ↗</p>
-        </a>
+          <p className="mt-5 max-w-3xl leading-relaxed text-muted-foreground">
+            Bringing medical expertise and artificial intelligence together, Dr. Raouf Roshdy’s
+            AIMed Suite connects tools for evidence discovery, critical appraisal, systematic
+            reviews, scientific writing, and clinical decision support in one dedicated portal.
+            These projects are designed to help healthcare professionals and researchers engage
+            more effectively with biomedical literature and translate evidence into informed practice.
+          </p>
+          <figure className="mt-7">
+            <a href="https://roshdy-med-suite.vercel.app/" target="_blank" rel="noopener noreferrer"
+              aria-label="Open AIMed Suite from the project screenshot"
+              className="block overflow-hidden rounded-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <img src={suiteScreenshot.url} width={1280} height={1800}
+                alt="AIMed Suite portal showing AIPICO, Aimed, AppraisAI, Preppt, SciDraft AI, SysrevAI, AIVF and other medical research tools"
+                className="block h-auto w-full" />
+            </a>
+            <figcaption className="mt-3 flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
+              <span>AIMed Suite · Project portal preview</span>
+              <a href="https://roshdy-med-suite.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">roshdy-med-suite.vercel.app ↗</a>
+            </figcaption>
+          </figure>
+          <aside className="mt-8 border-l-2 border-accent-foreground pl-5">
+            <h3 className="font-semibold text-primary">A commitment to evidence-informed innovation</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              From structured clinical questions and literature synthesis to IVF support and
+              obstetrics and gynecology guidelines, these projects explore how AI can support
+              rigorous research and thoughtful clinical work. They complement—not replace—professional
+              judgment, independent verification of evidence, or individualized patient care.
+              Do not enter identifiable patient information.
+            </p>
+          </aside>
+        </section>
 
         <p className="mt-8 text-center text-sm">
-          <Link to="/" className="font-medium text-[#0b3d5c] hover:underline">
-            ← Back to Scientific Publications
-          </Link>
+          <Button asChild variant="link">
+            <Link to="/"><ArrowLeft aria-hidden="true" /> Back to Scientific Publications</Link>
+          </Button>
         </p>
       </main>
     </div>
