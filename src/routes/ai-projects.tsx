@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { zenodoSoftware } from "@/lib/projects";
+import { ProjectAsk } from "@/components/ProjectAsk";
 import suiteScreenshot from "@/assets/roshdy-med-suite-screenshot.png.asset.json";
 
 export const Route = createFileRoute("/ai-projects")({
@@ -16,18 +18,6 @@ export const Route = createFileRoute("/ai-projects")({
   }),
   component: AiProjects,
 });
-
-const zenodoSoftware = [
-  { title: "AIPICO — Clinical Question App", date: "Aug 2026", doi: "10.5281/zenodo.22170007" },
-  { title: "AIPICO App", date: "Oct 2026", doi: "10.5281/zenodo.23346957" },
-  { title: "AIMED", date: "Oct 2026", doi: "10.5281/zenodo.23346934" },
-  { title: "AIFV v2.1", date: "Oct 2026", doi: "10.5281/zenodo.23346889" },
-  { title: "Limitless AI Clinical Assistant", date: "Sep 2026", doi: "10.5281/zenodo.22774420" },
-  { title: "AMS Egypt", date: "Sep 2026", doi: "10.5281/zenodo.22898480" },
-  { title: "EHC Obstetric & Gynecology Guidelines Search", date: "Sep 2026", doi: "10.5281/zenodo.22898505" },
-  { title: "Free AI Tracker", date: "Sep 2026", doi: "10.5281/zenodo.22898411" },
-  { title: "RoroGPT", date: "Oct 2026", doi: "10.5281/zenodo.23346975" },
-];
 
 const zenodoPublications = [
   { title: "Critical Scientific Appraisal of the GULF Law Proposal", date: "2026", doi: "10.5281/zenodo.22998263" },
@@ -121,6 +111,8 @@ function AiProjects() {
             ))}
           </ul>
         </section>
+
+        <ProjectAsk />
 
         <p className="mt-8 text-center text-sm">
           <Button asChild variant="link">
