@@ -10,7 +10,7 @@ import { isPublicationEditor } from "@/lib/publication-access";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => {
-    const notice = typeof search.notice === "string" ? search.notice : undefined;
+    const notice = typeof search["notice"] === "string" ? search["notice"] : undefined;
     return notice ? { notice } : {};
   },
   head: () => ({
