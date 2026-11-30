@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Display external project previews using a captured screenshot stored as a Lovable Assets pointer, with an outbound link; external sites can block embedding.
+- Publication editing uses one public list with database row policies: visitors read published entries, and only the configured editor identity can add or update entries.

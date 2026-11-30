@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      publications: {
+        Row: {
+          created_at: string
+          description: string | null
+          doi: string | null
+          id: string
+          is_published: boolean
+          publication_year: number
+          title: string
+          type: string
+          updated_at: string
+          url: string | null
+          venue: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          doi?: string | null
+          id?: string
+          is_published?: boolean
+          publication_year: number
+          title: string
+          type: string
+          updated_at?: string
+          url?: string | null
+          venue?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          doi?: string | null
+          id?: string
+          is_published?: boolean
+          publication_year?: number
+          title?: string
+          type?: string
+          updated_at?: string
+          url?: string | null
+          venue?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

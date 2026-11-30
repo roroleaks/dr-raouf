@@ -377,6 +377,9 @@
         <span class="hero-badge">
           <a href="https://egypthealth.net/en/%D8%A7%D9%86%D8%B6%D9%85%D8%A7%D9%85-%D8%AF%D9%83%D8%AA%D9%88%D8%B1-%D8%B1%D8%A4%D9%88%D9%81-%D8%B1%D8%B4%D8%AF%D9%8A-%D8%A7%D9%84%D9%8A-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%85%D9%86%D8%A7%D8%A1-%D9%85/" target="_blank" rel="noopener noreferrer">Egypt Health Foundation ↗</a>
         </span>
+        <span class="hero-badge">
+          <a href="/editor" target="_top">Update Publications ↗</a>
+        </span>
       </div>
     </div>
   </div>
@@ -425,7 +428,7 @@
         <span class="chip" data-filter="software">Software</span>
       </div>
     </div>
-    <div class="result-count" id="count">Showing <b id="countNum">37</b> of 37 publications</div>
+    <div class="result-count" id="count">Showing <b id="countNum">37</b> of <span id="countTotal">37</span> publications</div>
   </section>
 
   <div class="pub-list" id="pubList">
@@ -1042,17 +1045,148 @@
 (function() {
   const search = document.getElementById('search');
   const chips = document.querySelectorAll('.chip');
-  const entries = document.querySelectorAll('.pub-entry');
+  const list = document.getElementById('pubList');
   const noResults = document.getElementById('noResults');
   const countNum = document.getElementById('countNum');
-  const totalCount = entries.length;
+  const countTotal = document.getElementById('countTotal');
   let activeFilter = 'all';
+
+  function getEntries() {
+    return Array.from(list.querySelectorAll('.pub-entry'));
+  }
+
+  function updateStats(entries) {
+    const numbers = document.querySelectorAll('.stats .stat-num');
+    const countType = type => entries.filter(entry => entry.getAttribute('data-type') === type).length;
+    const years = entries.map(entry => Number(entry.getAttribute('data-year'))).filter(Number.isFinite);
+    if (numbers[0]) numbers[0].textContent = String(entries.length);
+    if (numbers[1]) numbers[1].textContent = String(countType('journal-article'));
+    if (numbers[2]) numbers[2].textContent = String(countType('preprint'));
+    if (numbers[3]) numbers[3].textContent = String(countType('other') + countType('conference-paper'));
+    if (numbers[4] && years.length > 0) {
+      numbers[4].textContent = `${Math.min(...years)}–${Math.max(...years)}`;
+    }
+  }
+
+  function safeExternalUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try {
+      const url = new URL(value.trim());
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function createLink(label, href, primary) {
+    const link = document.createElement('a');
+    link.className = primary ? 'pub-link primary' : 'pub-link';
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = label;
+    return link;
+  }
+
+  function createPublication(item) {
+    const labels = {
+      'journal-article': 'Journal Article',
+      preprint: 'Preprint',
+      'conference-paper': 'Conference Paper',
+      other: 'Report / Other',
+      software: 'Software / Code'
+    };
+    const type = Object.prototype.hasOwnProperty.call(labels, item.type) ? item.type : 'other';
+    const title = String(item.title || '').trim();
+    const year = String(item.publication_year || '');
+    const venue = typeof item.venue === 'string' ? item.venue.trim() : '';
+    const doi = typeof item.doi === 'string' ? item.doi.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : '';
+    const entry = document.createElement('article');
+    entry.className = 'pub-entry';
+    entry.dataset.type = type;
+    entry.dataset.year = year;
+    entry.dataset.databasePublication = 'true';
+
+    const number = document.createElement('div');
+    number.className = 'pub-num';
+    const body = document.createElement('div');
+    body.className = 'pub-body';
+    const meta = document.createElement('div');
+    meta.className = 'pub-meta-top';
+    const typeBadge = document.createElement('span');
+    typeBadge.className = `badge type-badge type-${type}`;
+    typeBadge.textContent = labels[type];
+    const yearBadge = document.createElement('span');
+    yearBadge.className = 'year-badge';
+    yearBadge.textContent = year;
+    meta.append(typeBadge, yearBadge);
+
+    const titleNode = document.createElement('h3');
+    titleNode.className = 'pub-title';
+    titleNode.textContent = title;
+    body.append(meta, titleNode);
+
+    if (venue) {
+      const venueNode = document.createElement('div');
+      venueNode.className = 'pub-venue';
+      venueNode.textContent = venue;
+      body.append(venueNode);
+    }
+    if (typeof item.description === 'string' && item.description.trim()) {
+      const note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = item.description.trim();
+      body.append(note);
+    }
+
+    const links = document.createElement('div');
+    links.className = 'pub-links';
+    const publicationUrl = safeExternalUrl(item.url);
+    if (publicationUrl) links.append(createLink('Publication ↗', publicationUrl, true));
+    if (doi) {
+      const doiUrl = safeExternalUrl(`https://doi.org/${encodeURIComponent(doi)}`);
+      if (doiUrl) links.append(createLink('DOI ↗', doiUrl, false));
+    }
+    if (links.childElementCount > 0) body.append(links);
+    if (doi) {
+      const doiText = document.createElement('span');
+      doiText.className = 'doi';
+      doiText.textContent = `DOI: ${doi}`;
+      body.append(doiText);
+    }
+
+    const searchText = document.createElement('span');
+    searchText.className = 'search-text';
+    searchText.hidden = true;
+    searchText.textContent = [title, venue, doi, labels[type], year, item.description || ''].join(' ').toLowerCase();
+    body.append(searchText);
+    entry.append(number, body);
+    return entry;
+  }
+
+  function syncPublications(publications) {
+    list.querySelectorAll('[data-database-publication="true"]').forEach(entry => entry.remove());
+    const rows = Array.isArray(publications)
+      ? publications.filter(item => item && typeof item.title === 'string' && Number.isFinite(Number(item.publication_year)))
+      : [];
+    const fragment = document.createDocumentFragment();
+    rows.forEach(item => fragment.append(createPublication(item)));
+    list.insertBefore(fragment, list.firstChild);
+    const entries = getEntries();
+    entries.forEach((entry, index) => {
+      const number = entry.querySelector('.pub-num');
+      if (number) number.textContent = String(index + 1);
+    });
+    updateStats(entries);
+    applyFilters();
+  }
 
   function applyFilters() {
     const q = search.value.trim().toLowerCase();
+    const entries = getEntries();
     let visible = 0;
     entries.forEach(el => {
-      const text = el.querySelector('.search-text').textContent;
+      const text = el.querySelector('.search-text')?.textContent?.toLowerCase() || '';
       const type = el.getAttribute('data-type');
       const typeMatch = activeFilter === 'all' || type === activeFilter;
       const textMatch = !q || text.indexOf(q) !== -1;
@@ -1064,7 +1198,9 @@
       }
     });
     countNum.textContent = visible;
+    countTotal.textContent = entries.length;
     noResults.style.display = visible === 0 ? 'block' : 'none';
+    updateStats(entries);
   }
 
   search.addEventListener('input', applyFilters);
@@ -1084,6 +1220,13 @@
       search.focus();
     }
   });
+
+  window.addEventListener('message', event => {
+    if (event.origin !== window.location.origin || event.source !== window.parent) return;
+    if (event.data?.type === 'publications:sync') syncPublications(event.data.publications);
+  });
+  window.parent.postMessage({ type: 'publications:ready' }, window.location.origin);
+  applyFilters();
 })();
 </script>
 </body>

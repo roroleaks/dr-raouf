@@ -14,4 +14,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches the private editor and sign-in pages", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/editor").at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/auth").at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/auth/callback").at(-1)?.routeId).not.toBe(rootRouteId);
+  });
 });

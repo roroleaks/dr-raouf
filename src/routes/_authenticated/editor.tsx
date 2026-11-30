@@ -1,0 +1,300 @@
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ExternalLink, LogOut, Pencil, Plus, Save, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+export const Route = createFileRoute("/_authenticated/editor")({
+  head: () => ({
+    meta: [
+      { title: "Raouf Roshdy, MD — Publication Editor" },
+      { name: "description", content: "Add and update scientific publications by Raouf Roshdy, MD." },
+      { property: "og:title", content: "Raouf Roshdy, MD — Publication Editor" },
+      { property: "og:description", content: "Private editor for the scientific publications list." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: PublicationEditor,
+});
+
+type Publication = Tables<"publications">;
+type FormValues = {
+  title: string;
+  type: string;
+  publication_year: string;
+  venue: string;
+  doi: string;
+  url: string;
+  description: string;
+};
+
+const emptyForm: FormValues = {
+  title: "",
+  type: "journal-article",
+  publication_year: String(new Date().getFullYear()),
+  venue: "",
+  doi: "",
+  url: "",
+  description: "",
+};
+
+const publicationTypes = [
+  { value: "journal-article", label: "Journal article" },
+  { value: "preprint", label: "Preprint" },
+  { value: "conference-paper", label: "Conference paper" },
+  { value: "other", label: "Report or other" },
+  { value: "software", label: "Software / code" },
+];
+
+async function fetchPublications() {
+  const { data, error } = await supabase
+    .from("publications")
+    .select("*")
+    .order("publication_year", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) throw error;
+  return data ?? [];
+}
+
+function PublicationEditor() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [publications, setPublications] = useState<Publication[]>([]);
+  const [listLoading, setListLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<FormValues>({ ...emptyForm });
+  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchPublications()
+      .then((rows) => {
+        if (active) setPublications(rows);
+      })
+      .catch(() => {
+        if (active) setNotice({ kind: "error", text: "The publication list could not be loaded." });
+      })
+      .finally(() => {
+        if (active) setListLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function startNewPublication() {
+    setEditingId(null);
+    setForm({ ...emptyForm });
+    setNotice(null);
+  }
+
+  function editPublication(publication: Publication) {
+    setEditingId(publication.id);
+    setForm({
+      title: publication.title,
+      type: publication.type,
+      publication_year: String(publication.publication_year),
+      venue: publication.venue,
+      doi: publication.doi ?? "",
+      url: publication.url ?? "",
+      description: publication.description ?? "",
+    });
+    setNotice(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function submitPublication(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const year = Number(form.publication_year);
+    if (!Number.isInteger(year) || year < 1000 || year > 9999) {
+      setNotice({ kind: "error", text: "Enter a valid four-digit publication year." });
+      return;
+    }
+
+    setSaving(true);
+    setNotice(null);
+    const values = {
+      title: form.title.trim(),
+      type: form.type,
+      publication_year: year,
+      venue: form.venue.trim(),
+      doi: form.doi.trim() || null,
+      url: form.url.trim() || null,
+      description: form.description.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+
+    const result = editingId
+      ? await supabase.from("publications").update(values).eq("id", editingId)
+      : await supabase.from("publications").insert(values);
+
+    if (result.error) {
+      setNotice({ kind: "error", text: "The publication was not saved. Check the details and try again." });
+      setSaving(false);
+      return;
+    }
+
+    try {
+      setPublications(await fetchPublications());
+      setNotice({ kind: "success", text: editingId ? "Publication updated." : "Publication added." });
+      setEditingId(null);
+      setForm({ ...emptyForm });
+    } catch {
+      setNotice({ kind: "success", text: "Saved. Reload the list to see the latest changes." });
+    }
+    setSaving(false);
+  }
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border bg-primary px-5 py-5 text-primary-foreground">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+          <p className="font-semibold">Raouf Roshdy, MD <span className="font-normal text-primary-foreground/75">/ Publications</span></p>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/"><ArrowLeft aria-hidden="true" /> Public page</Link>
+            </Button>
+            <Button type="button" variant="ghost" size="icon" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}>
+              <LogOut aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-5 py-9 sm:px-8">
+        <div className="mb-9 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-7">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-muted-foreground">PRIVATE EDITOR</p>
+            <h1 className="text-3xl font-semibold">Publications</h1>
+          </div>
+          <Button type="button" variant="outline" onClick={startNewPublication}>
+            <Plus aria-hidden="true" /> New publication
+          </Button>
+        </div>
+
+        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+          <section aria-labelledby="publication-form-title">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <h2 id="publication-form-title" className="text-xl font-semibold">
+                {editingId ? "Update publication" : "Add publication"}
+              </h2>
+              {editingId && (
+                <Button type="button" variant="ghost" size="sm" onClick={startNewPublication}>
+                  <X aria-hidden="true" /> Cancel edit
+                </Button>
+              )}
+            </div>
+
+            <form className="grid gap-5" onSubmit={(event) => void submitPublication(event)}>
+              <div className="grid gap-2">
+                <Label htmlFor="publication-title">Title</Label>
+                <Input id="publication-title" required maxLength={500} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="publication-type">Type</Label>
+                  <Select value={form.type} onValueChange={(type) => setForm({ ...form, type })}>
+                    <SelectTrigger id="publication-type"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {publicationTypes.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="publication-year">Year</Label>
+                  <Input id="publication-year" type="number" inputMode="numeric" min="1000" max="9999" required value={form.publication_year} onChange={(event) => setForm({ ...form, publication_year: event.target.value })} />
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="publication-venue">Journal, publisher, or venue</Label>
+                <Input id="publication-venue" maxLength={300} value={form.venue} onChange={(event) => setForm({ ...form, venue: event.target.value })} />
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="publication-doi">DOI</Label>
+                  <Input id="publication-doi" maxLength={250} placeholder="10.xxxx/xxxxx" value={form.doi} onChange={(event) => setForm({ ...form, doi: event.target.value })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="publication-url">Publication link</Label>
+                  <Input id="publication-url" type="url" maxLength={1000} placeholder="https://…" value={form.url} onChange={(event) => setForm({ ...form, url: event.target.value })} />
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="publication-description">Note</Label>
+                <Textarea id="publication-description" maxLength={2000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+              </div>
+
+              {notice && (
+                <p role={notice.kind === "error" ? "alert" : "status"} className={notice.kind === "error" ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+                  {notice.text}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-3">
+                <Button type="submit" disabled={saving}>
+                  <Save aria-hidden="true" /> {saving ? "Saving…" : editingId ? "Save changes" : "Add publication"}
+                </Button>
+                {notice?.kind === "success" && (
+                  <Button asChild type="button" variant="outline">
+                    <Link to="/">View public page <ExternalLink aria-hidden="true" /></Link>
+                  </Button>
+                )}
+              </div>
+            </form>
+          </section>
+
+          <section aria-labelledby="existing-publications-title" className="border-t border-border pt-7 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div className="mb-5 flex items-baseline justify-between gap-4">
+              <h2 id="existing-publications-title" className="text-xl font-semibold">Existing publications</h2>
+              <span className="text-sm text-muted-foreground">{publications.length}</span>
+            </div>
+            {listLoading ? (
+              <p role="status" className="text-sm text-muted-foreground">Loading publications…</p>
+            ) : publications.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No publications have been added here yet.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {publications.map((publication) => (
+                  <li key={publication.id} className="flex items-start justify-between gap-4 py-4 first:pt-0">
+                    <div className="min-w-0">
+                      <h3 className="font-medium leading-snug">{publication.title}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {publicationTypes.find((option) => option.value === publication.type)?.label ?? publication.type}
+                        {publication.venue ? ` · ${publication.venue}` : ""} · {publication.publication_year}
+                      </p>
+                    </div>
+                    <Button type="button" variant="outline" size="icon" aria-label={`Edit ${publication.title}`} title="Edit publication" onClick={() => editPublication(publication)}>
+                      <Pencil aria-hidden="true" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}

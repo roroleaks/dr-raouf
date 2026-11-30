@@ -74,6 +74,9 @@
 
 :root {
   --radius: 0.625rem;
+  --google-signin-background: oklch(1 0 89.876);
+  --google-signin-border: oklch(0.566037 0.004718 157.095);
+  --google-signin-foreground: oklch(0.239292 0 89.876);
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
@@ -163,4 +166,23 @@
   --accent-foreground: oklch(0.575 0.109 88);
   --border: oklch(0.889 0.013 240);
   --ring: oklch(0.575 0.109 88);
+}
+
+.google-signin-button {
+  background-color: var(--google-signin-background);
+  border-color: var(--google-signin-border);
+  color: var(--google-signin-foreground);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.google-signin-button:hover {
+  background-color: var(--google-signin-background);
+  filter: brightness(0.98);
+}
+
+.google-signin-button svg {
+  width: 18px;
+  height: 18px;
 }
