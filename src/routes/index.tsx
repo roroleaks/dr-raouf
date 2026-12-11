@@ -19,7 +19,6 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [frameReady, setFrameReady] = useState(false);
   const [publications, setPublications] = useState<
     Pick<Tables<"publications">, "id" | "title" | "type" | "publication_year" | "venue" | "doi" | "url" | "description">[]
   >([]);
@@ -49,17 +48,31 @@ function Index() {
   }, []);
 
   useEffect(() => {
-    if (!frameReady) return;
-    frameRef.current?.contentWindow?.postMessage(
-      { type: "publications:sync", publications },
-      window.location.origin,
-    );
-  }, [frameReady, publications]);
+    const frameWindow = frameRef.current?.contentWindow;
+    if (!frameWindow) return;
+
+    const syncPublications = () => {
+      frameWindow.postMessage({ type: "publications:sync", publications }, window.location.origin);
+    };
+    const handleFrameMessage = (event: MessageEvent) => {
+      if (
+        event.origin !== window.location.origin ||
+        event.source !== frameWindow ||
+        event.data?.type !== "publications:ready"
+      ) {
+        return;
+      }
+      syncPublications();
+    };
+
+    window.addEventListener("message", handleFrameMessage);
+    syncPublications();
+    return () => window.removeEventListener("message", handleFrameMessage);
+  }, [publications]);
 
   return (
     <iframe
       ref={frameRef}
-      onLoad={() => setFrameReady(true)}
       src="/publications.html"
       title="Raouf Roshdy, MD — Scientific Publications"
       className="fixed inset-0 h-screen w-screen border-0"
