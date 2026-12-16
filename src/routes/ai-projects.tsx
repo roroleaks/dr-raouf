@@ -35,7 +35,51 @@ function AiProjects() {
       </header>
 
       <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
-        <section aria-labelledby="suite-title">
+        <section aria-labelledby="zenodo-title">
+          <p className="mb-2 text-sm font-semibold text-accent-foreground">ARCHIVED CODE · CITABLE DOIs</p>
+          <h2 id="zenodo-title" className="text-2xl font-bold text-primary">Open-source releases on Zenodo</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
+            These software records come from your Zenodo author search. Each repository is listed once,
+            with its project summary drawn from the corresponding GitHub repository.
+          </p>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            {zenodoSoftware.map((item) => (
+              <li key={item.doi}>
+                <article className="flex h-full flex-col rounded-lg border border-border bg-card">
+                  <div className="p-4">
+                    <h3 className="font-semibold text-card-foreground">{item.title}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{item.date}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.details}</p>
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm">
+                    <a href={`https://doi.org/${item.doi}`} target="_blank" rel="noopener noreferrer"
+                      className="text-primary underline underline-offset-4">
+                      Zenodo DOI ↗
+                    </a>
+                    <a href={item.repository} target="_blank" rel="noopener noreferrer"
+                      className="text-primary underline underline-offset-4">
+                      GitHub: {item.repository.replace("https://github.com/", "")} ↗
+                    </a>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="mt-8 text-lg font-semibold text-primary">Related Zenodo publications</h3>
+          <ul className="mt-3 space-y-2">
+            {zenodoPublications.map((item) => (
+              <li key={item.doi}>
+                <a href={`https://doi.org/${item.doi}`} target="_blank" rel="noopener noreferrer"
+                  className="text-primary underline underline-offset-4">
+                  {item.title} ({item.date}) ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="suite-title" className="mt-12">
           <p className="mb-2 text-sm font-semibold text-accent-foreground">RESEARCH · EVIDENCE · CLINICAL SUPPORT</p>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 id="suite-title" className="text-2xl font-bold text-primary">Roshdy Med Suite — AIMed</h2>
@@ -52,50 +96,6 @@ function AiProjects() {
             These projects are designed to help healthcare professionals and researchers engage
             more effectively with biomedical literature and translate evidence into informed practice.
           </p>
-
-          <section aria-labelledby="zenodo-title" className="mt-10">
-            <p className="mb-2 text-sm font-semibold text-accent-foreground">ARCHIVED CODE · CITABLE DOIs</p>
-            <h2 id="zenodo-title" className="text-2xl font-bold text-primary">Open-source releases on Zenodo</h2>
-            <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
-              These software records come from your Zenodo author search. Each repository is listed once,
-              with its project summary drawn from the corresponding GitHub repository.
-            </p>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-              {zenodoSoftware.map((item) => (
-                <li key={item.doi}>
-                  <article className="flex h-full flex-col rounded-lg border border-border bg-card">
-                    <div className="p-4">
-                      <h3 className="font-semibold text-card-foreground">{item.title}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">{item.date}</p>
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.details}</p>
-                    </div>
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm">
-                      <a href={`https://doi.org/${item.doi}`} target="_blank" rel="noopener noreferrer"
-                        className="text-primary underline underline-offset-4">
-                        Zenodo DOI ↗
-                      </a>
-                      <a href={item.repository} target="_blank" rel="noopener noreferrer"
-                        className="text-primary underline underline-offset-4">
-                        GitHub: {item.repository.replace("https://github.com/", "")} ↗
-                      </a>
-                    </div>
-                  </article>
-                </li>
-              ))}
-            </ul>
-
-            <h3 className="mt-8 text-lg font-semibold text-primary">Related Zenodo publications</h3>
-            <ul className="mt-3 space-y-2">
-              {zenodoPublications.map((item) => (
-                <li key={item.doi}>
-                  <a href={`https://doi.org/${item.doi}`} target="_blank" rel="noopener noreferrer"
-                    className="text-primary underline underline-offset-4">
-                    {item.title} ({item.date}) ↗
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
 
           <figure className="mt-7">
             <a href="https://roshdy-med-suite.vercel.app/" target="_blank" rel="noopener noreferrer"
