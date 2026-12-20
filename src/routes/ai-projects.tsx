@@ -22,6 +22,7 @@ export const Route = createFileRoute("/ai-projects")({
 const zenodoPublications = [
   { title: "Critical Scientific Appraisal of the GULF Law Proposal", date: "2026", doi: "10.5281/zenodo.22998263" },
   { title: "Precision Endometriosis Diagnostics", date: "2026", doi: "10.5281/zenodo.19008487" },
+  { title: "Synergistic Potential of Nutraceuticals in Female Sexual Dysfunction: A Mechanistic Rationale and Proposed Translational Research Program", date: "2026", doi: "10.5281/zenodo.21373165" },
 ];
 
 function AiProjects() {
@@ -30,7 +31,10 @@ function AiProjects() {
       <header className="bg-primary px-6 py-10 text-center text-primary-foreground">
         <h1 className="text-3xl font-bold">AI Medical Projects</h1>
         <p className="mt-2 text-sm text-primary-foreground/80">
-          Raouf Roshdy, MD · Clinical AI & Biomedical Research
+          Raouf Roshdy, MD · Clinical AI & Biomedical Research ·{" "}
+          <a href="https://www.linkedin.com/in/raouf-roshdy-a6a49284/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            LinkedIn <ArrowUpRight aria-hidden="true" className="inline h-4 w-4" />
+          </a>
         </p>
       </header>
 
