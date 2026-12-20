@@ -57,4 +57,12 @@ export const zenodoSoftware: Project[] = [
     repository: "https://github.com/roroleaks/Preppt",
     details: "Searches biomedical literature from Europe PMC/PubMed Central and Semantic Scholar, ranks evidence, guides review, and creates a structured Word presentation specification with slide text, speaker notes, and visual descriptions.",
   },
+  {
+    id: "aimed",
+    title: "AIMed v4.1.0 — Multi-Specialty Medical Intelligence Platform",
+    date: "Nov 20, 2026",
+    doi: "10.5281/zenodo.24402747",
+    repository: "https://github.com/roroleaks/AIMED",
+    details: "Clinical literature exploration and PICO inquiry across 15 medical specialties, with 11 integrated literature sources, deterministic integrity gates, multi-style Vancouver/APA/Harvard citations, and publication-grade Word and PDF exports.",
+  },
 ];
