@@ -1,0 +1,46 @@
+name: Auto-update publications (ORCID)
+
+# Checks the ORCID profile (0009-0001-4841-1656) for newly registered
+# publications and commits them straight into public/publications.html.
+# Lovable redeploys on every push to main, so the live page follows
+# automatically.
+
+on:
+  schedule:
+    # Every 6 hours (offset from the hour to avoid peak times)
+    - cron: "23 */6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: orcid-publications-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync publications from ORCID
+        run: python scripts/update_publications.py
+
+      - name: Commit updated page
+        run: |
+          git config user.name "orcid-sync-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- public/publications.html; then
+            echo "No new publications found — nothing to commit."
+          else
+            git add public/publications.html
+            git commit -m "chore: auto-update publications from ORCID [skip ci]"
+            git push
+          fi
