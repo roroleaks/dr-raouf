@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, LogOut, Pencil, Plus, Save, X } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, LogOut, Pencil, Plus, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { cleanDoi } from "@/lib/publication-ingest";
+import { ingestPublicationUrl } from "@/lib/publication-ingest.functions";
 
 export const Route = createFileRoute("/_authenticated/editor")({
   head: () => ({
@@ -54,6 +56,20 @@ const publicationTypes = [
   { value: "software", label: "Software / code" },
 ];
 
+/** Titles and DOIs already hard-coded on the public page, so a paper is not listed twice. */
+async function fetchPublicPageText() {
+  try {
+    const res = await fetch("/publications.html", { cache: "no-store" });
+    return res.ok ? (await res.text()).toLowerCase() : "";
+  } catch {
+    return "";
+  }
+}
+
+function normalizeTitle(value: string) {
+  return value.toLowerCase().replace(/&[a-z#0-9]+;/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
 async function fetchPublications() {
   const { data, error } = await supabase
     .from("publications")
@@ -74,6 +90,10 @@ function PublicationEditor() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormValues>({ ...emptyForm });
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [paperLink, setPaperLink] = useState("");
+  const [ingesting, setIngesting] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [duplicateNote, setDuplicateNote] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -96,6 +116,58 @@ function PublicationEditor() {
     setEditingId(null);
     setForm({ ...emptyForm });
     setNotice(null);
+    setShowForm(false);
+    setPaperLink("");
+    setDuplicateNote(null);
+  }
+
+  async function findDuplicate(doi: string, title: string) {
+    const doiKey = doi ? cleanDoi(doi) : "";
+    const titleKey = normalizeTitle(title);
+    const inList = publications.find(
+      (p) => (doiKey && p.doi && cleanDoi(p.doi) === doiKey) || (titleKey && normalizeTitle(p.title) === titleKey),
+    );
+    if (inList) return "This paper is already in the editor list. Edit that entry instead of adding it again.";
+    const page = await fetchPublicPageText();
+    if (page && ((doiKey && page.includes(doiKey)) || (titleKey.length > 20 && normalizeTitle(page).includes(titleKey)))) {
+      return "This paper already appears on the public page.";
+    }
+    return null;
+  }
+
+  async function ingestLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const link = paperLink.trim();
+    if (!link) return;
+    setIngesting(true);
+    setNotice(null);
+    setDuplicateNote(null);
+    try {
+      const result = await ingestPublicationUrl({ data: { url: link } });
+      if ("error" in result) {
+        setNotice({ kind: "error", text: result.error });
+        setForm({ ...emptyForm, url: /^https?:\/\//i.test(link) ? link : "" });
+        setShowForm(true);
+        return;
+      }
+      const draft = result.draft;
+      setForm({
+        title: draft.title,
+        type: draft.type,
+        publication_year: draft.publication_year ? String(draft.publication_year) : String(new Date().getFullYear()),
+        venue: draft.venue,
+        doi: draft.doi,
+        url: draft.url,
+        description: draft.description,
+      });
+      setShowForm(true);
+      setDuplicateNote(await findDuplicate(draft.doi, draft.title));
+      setNotice({ kind: "success", text: "Details read from the link. Check them, then add the publication." });
+    } catch {
+      setNotice({ kind: "error", text: "The link could not be read. Sign in again or try another link." });
+    } finally {
+      setIngesting(false);
+    }
   }
 
   function editPublication(publication: Publication) {
@@ -110,6 +182,8 @@ function PublicationEditor() {
       description: publication.description ?? "",
     });
     setNotice(null);
+    setDuplicateNote(null);
+    setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -149,6 +223,9 @@ function PublicationEditor() {
       setNotice({ kind: "success", text: editingId ? "Publication updated." : "Publication added." });
       setEditingId(null);
       setForm({ ...emptyForm });
+      setShowForm(false);
+      setPaperLink("");
+      setDuplicateNote(null);
     } catch {
       setNotice({ kind: "success", text: "Saved. Reload the list to see the latest changes." });
     }
@@ -202,6 +279,36 @@ function PublicationEditor() {
               )}
             </div>
 
+            {!editingId && (
+              <form className="mb-7 grid gap-2" onSubmit={(event) => void ingestLink(event)}>
+                <Label htmlFor="paper-link">Paper link or DOI</Label>
+                <div className="flex flex-wrap gap-2">
+                  <Input
+                    id="paper-link"
+                    className="min-w-0 flex-1"
+                    required
+                    maxLength={1000}
+                    placeholder="https://link.springer.com/article/10.…"
+                    value={paperLink}
+                    onChange={(event) => setPaperLink(event.target.value)}
+                  />
+                  <Button type="submit" disabled={ingesting || !paperLink.trim()}>
+                    <Download aria-hidden="true" /> {ingesting ? "Reading…" : "Get details"}
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Paste the paper's link. The title, journal, year, DOI and co-authors are read from it.
+                </p>
+              </form>
+            )}
+
+            {!showForm && notice && (
+              <p role={notice.kind === "error" ? "alert" : "status"} className={notice.kind === "error" ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+                {notice.text}
+              </p>
+            )}
+
+            {showForm && (
             <form className="grid gap-5" onSubmit={(event) => void submitPublication(event)}>
               <div className="grid gap-2">
                 <Label htmlFor="publication-title">Title</Label>
@@ -247,6 +354,9 @@ function PublicationEditor() {
                 <Textarea id="publication-description" maxLength={2000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
               </div>
 
+              {duplicateNote && (
+                <p role="alert" className="border-l-2 border-destructive pl-4 text-sm text-destructive">{duplicateNote}</p>
+              )}
               {notice && (
                 <p role={notice.kind === "error" ? "alert" : "status"} className={notice.kind === "error" ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
                   {notice.text}
@@ -263,6 +373,7 @@ function PublicationEditor() {
                 )}
               </div>
             </form>
+            )}
           </section>
 
           <section aria-labelledby="existing-publications-title" className="border-t border-border pt-7 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
