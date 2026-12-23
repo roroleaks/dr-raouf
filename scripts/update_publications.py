@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """
-Auto-update public/publications.html with new ORCID publications.
+Auto-update public/publications.html with new publications and apps.
 
-Queries the ORCID Public API for every work registered on the profile,
-deduplicates against publications already present on the page (by DOI,
-URL, or fuzzy title) and injects any genuinely new work into the top of
-the list. Stats counters, result counts and the footer "Updated" date
-are recomputed afterwards. The file is written only when something changed,
-so the GitHub Actions workflow commits only real updates.
+Reads three public sources: the ORCID profile, Zenodo records that carry the
+same ORCID iD, and Zenodo software released from the GitHub account (through
+DataCite). Works already on the page (same DOI, URL, or fuzzy title) are
+skipped. Papers go to #pubList and software to #softwareList; both are sorted
+newest first. Counters and the footer "Updated" date are recomputed. The file
+is written only when something changed, so the workflow commits only real
+updates.
 
 Stdlib only. Designed to run in GitHub Actions:
     python scripts/update_publications.py
 
 Environment / arguments:
     ORCID_ID   ORCID iD of the researcher (default 0009-0001-4841-1656)
+    GITHUB_OWNER  GitHub account whose Zenodo software is listed (default roroleaks)
     --file     path to the page to update (default public/publications.html)
 """
 
@@ -21,22 +23,28 @@ import calendar
 import difflib
 import html as html_mod
 import json
+import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_ORCID = "0009-0001-4841-1656"
+DEFAULT_GITHUB_OWNER = "roroleaks"
 DEFAULT_PAGE = "public/publications.html"
 ORCID_API = "https://pub.orcid.org/v3.0"
-UA = "dr-raouf-publications-bot/1.0 (mailto:raouf66@gmail.com)"
+DATACITE_API = "https://api.datacite.org/dois"
+ZENODO_API = "https://zenodo.org/api/records"
+UA = "publications-sync-bot/1.0"
 
 TYPE_MAP = {
     "journal-article": "journal-article",
     "preprint": "preprint",
     "conference-paper": "conference-paper",
     "conference-abstract": "conference-paper",
+    "conference-poster": "poster",
     "software": "software",
     "dataset": "other",
     "report": "other",
@@ -49,9 +57,24 @@ TYPE_LABELS = {
     "journal-article": "Journal Article",
     "preprint": "Preprint",
     "conference-paper": "Conference Paper",
+    "poster": "Poster",
+    "registration": "Study Registration",
     "other": "Article / Report",
     "software": "Software / Code",
 }
+
+# Zenodo resource types ("type/subtype", then "type") to page types.
+ZENODO_TYPES = {
+    "publication/article": "journal-article",
+    "publication/journal": "journal-article",
+    "publication/preprint": "preprint",
+    "publication/conferencepaper": "conference-paper",
+    "poster": "poster",
+    "software": "software",
+}
+
+# DOI prefixes of repositories (Zenodo, Figshare, ResearchGate, OSF), not journals.
+REPOSITORY_DOI = re.compile(r"^10\.(5281|6084|13140|17605)/")
 
 LEADING_JUNK = [
     r"^untitled\s+",
@@ -154,17 +177,97 @@ def parse_orcid_works(data: dict):
     return works
 
 
+def parse_zenodo_works(data: dict, orcid: str) -> list:
+    works = []
+    for record in (data.get("hits") or {}).get("hits") or []:
+        meta = record.get("metadata") or {}
+        if not any(c.get("orcid") == orcid for c in meta.get("creators") or []):
+            continue
+        rtype = meta.get("resource_type") or {}
+        kind = rtype.get("type") or ""
+        date = (meta.get("publication_date") or "").split("-")
+        dois = [clean_doi(d) for d in (record.get("conceptdoi"), record.get("doi")) if d]
+        venue = (meta.get("journal") or meta.get("meeting") or {}).get("title") or ""
+        works.append({
+            "title_raw": meta.get("title") or "",
+            "title": display_title(meta.get("title") or ""),
+            "type": ZENODO_TYPES.get(f"{kind}/{rtype.get('subtype')}", ZENODO_TYPES.get(kind, "other")),
+            "year": date[0] if date[0].isdigit() else "",
+            "month": date[1] if len(date) > 1 else "",
+            "doi": dois[0] if dois else "",
+            "dois": dois,
+            "journal": clean_journal(venue) or "Zenodo",
+            "url": "",
+        })
+    # A paper and its poster can share a title: keep the paper as the main record.
+    works.sort(key=lambda w: w["type"] == "poster")
+    return [w for w in works if w["title"]]
+
+
+def parse_datacite_software(data: dict, owner: str) -> list:
+    """One entry per GitHub repository, from its newest release."""
+    newest = {}
+    for item in data.get("data") or []:
+        a = item.get("attributes") or {}
+        title = ((a.get("titles") or [{}])[0]).get("title") or ""
+        if not title.lower().startswith(f"{owner.lower()}/"):
+            continue
+        dates = {d.get("dateType"): d.get("date") or "" for d in a.get("dates") or []}
+        date = dates.get("Issued") or str(a.get("publicationYear") or "")
+        doi = clean_doi(a.get("doi", ""))
+        key = repo_key(title)
+        if key not in newest or (date, doi) > (newest[key]["date"], newest[key]["doi"]):
+            newest[key] = {"date": date, "doi": doi, "title": title}
+    works = []
+    for sw in newest.values():
+        parts = sw["date"].split("-")
+        works.append({
+            "title_raw": sw["title"], "title": sw["title"], "type": "software",
+            "year": parts[0], "month": parts[1] if len(parts) > 1 else "",
+            "doi": sw["doi"], "dois": [sw["doi"]], "journal": "Zenodo", "url": "",
+        })
+    return works
+
+
+def repo_key(title: str) -> str:
+    """'roroleaks/AIFV: ver2.1' -> 'roroleaks/aifv', so new releases are not new entries."""
+    return html_mod.unescape(title).split(":")[0].strip().lower()
+
+
+def fetch_optional(name: str, url: str) -> dict:
+    """Zenodo and DataCite are extras: if one is down, ORCID still updates the page."""
+    try:
+        return http_get_json(url)
+    except Exception as exc:
+        print(f"  ! {name} lookup failed, skipped this time: {exc}")
+        return {}
+
+
+def correct_type(work: dict) -> None:
+    """Deposits in a repository are not journal articles unless a journal is named."""
+    if (
+        work["type"] == "journal-article"
+        and work["journal"].lower() in ("", "zenodo", "figshare")
+        and (not work["doi"] or REPOSITORY_DOI.match(work["doi"]))
+    ):
+        work["type"] = "other"
+
+
 def fuzzy(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, a, b).ratio()
 
 
-def matches_page(work: dict, page_dois: set, page_urls: set, page_titles: list) -> bool:
+def matches_page(work: dict, page_dois: set, page_urls: set, page_titles: list, page_repos: set) -> bool:
+    if work["type"] == "software" and repo_key(work["title_raw"]) in page_repos:
+        return True
     if any(d in page_dois for d in work["dois"]):
         return True
     if work["url"]:
         u = work["url"].strip().lower().rstrip("/")
         if u in page_urls:
             return True
+    if work["type"] == "software":
+        return False
     t = norm(work["title_raw"])
     if not t:
         return False
@@ -187,6 +290,8 @@ def merge_orcid_duplicates(works: list) -> list:
             if w["dois"] and set(w["dois"]) & set(k["dois"]):
                 twin = k
                 break
+            if "software" in (w["type"], k["type"]):
+                continue
             ta, tb = norm(w["title_raw"]), norm(k["title_raw"])
             if ta and tb and (ta == tb or fuzzy(ta, tb) >= 0.85):
                 twin = k
@@ -213,7 +318,7 @@ def parse_page(html: str):
     title_re = re.compile(r'<h3 class="pub-title">(.*?)</h3>', re.S)
     href_re = re.compile(r'<a [^>]*href="([^"]+)"', re.I)
 
-    dois, urls, titles, entries = set(), set(), [], []
+    dois, urls, titles, repos = set(), set(), [], set()
     for block in entry_re.findall(html):
         for m in doi_re.findall(block):
             dois.add(clean_doi(m))
@@ -224,8 +329,11 @@ def parse_page(html: str):
             if u.startswith("http"):
                 urls.add(u)
         for m in title_re.findall(block):
-            titles.append(norm(m))
-    return {"dois": dois, "urls": urls, "titles": titles, "entry_blocks": entry_re.findall(html)}
+            if 'data-type="software"' in block:
+                repos.add(repo_key(m))
+            else:
+                titles.append(norm(m))
+    return {"repos": repos, "dois": dois, "urls": urls, "titles": titles, "entry_blocks": entry_re.findall(html)}
 
 
 def year_display(work: dict) -> str:
@@ -242,15 +350,16 @@ def build_entry(work: dict) -> str:
     title = html_mod.escape(work["title"], quote=False)
     venue = html_mod.escape(work.get("journal", ""), quote=False)
     doi = html_mod.escape(work["doi"], quote=False)
-    url = work["url"] or (f"https://doi.org/{doi}" if doi else "")
+    url = re.sub(r"^https?://(dx\.)?doi\.org/", "https://doi.org/", work["url"]) or (f"https://doi.org/{doi}" if doi else "")
     yd = year_display(work)
     arrow = "\u2197"  # ↗
 
+    main_label = "Zenodo" if "10.5281/zenodo" in url else "Publication"
     links = []
     if url:
         links.append(
             f'<a class="pub-link primary" href="{html_mod.escape(url, quote=True)}" '
-            f'target="_blank" rel="noopener">Publication {arrow}</a>'
+            f'target="_blank" rel="noopener">{main_label} {arrow}</a>'
         )
     if doi and doi not in url:
         links.append(
@@ -296,27 +405,37 @@ def crossref_venue(work: dict):
         print(f"  ! Crossref lookup failed for {work['doi']}: {exc}")
 
 
-def insert_new_entries(html: str, blocks: list) -> str:
-    anchor = '<div class="pub-list" id="pubList">'
-    idx = html.find(anchor)
-    if idx == -1:
-        raise RuntimeError("Could not find #pubList anchor in publications.html")
-    insert_at = idx + len(anchor)
-    return html[:insert_at] + "\n\n" + "\n\n".join(blocks) + "\n" + html[insert_at:].lstrip("\n")
+ENTRY_RE = re.compile(r'<article class="pub-entry"[^>]*>.*?</article>', re.S)
 
 
-def renumber(html: str) -> str:
-    counter = {"n": 0}
+def date_rank(block: str) -> int:
+    """Newest first; a year without a month leads its year; undated entries go last."""
+    m = re.search(r'year-badge">(\d{4})(?:-(\d{2}))?', block)
+    return int(m.group(1)) * 100 + int(m.group(2) or 13) if m else 0
 
-    def sub(_m):
-        counter["n"] += 1
-        return f'<div class="pub-num">{counter["n"]}</div>'
 
-    return re.sub(r'<div class="pub-num">\d+</div>', sub, html)
+def rebuild_lists(html: str, new_blocks: list) -> str:
+    """Sort every entry into its section, newest first, and renumber."""
+    blocks = [b.strip() for b in new_blocks] + ENTRY_RE.findall(html)
+    for list_id, is_software in (("pubList", False), ("softwareList", True)):
+        section = re.compile(r'(<div class="pub-list" id="' + list_id + r'">)(?:\s*<article.*?</article>)*\s*(</div>)', re.S)
+        chosen = [b for b in blocks if ('data-type="software"' in b) == is_software]
+        chosen.sort(key=date_rank, reverse=True)
+        numbered = [
+            re.sub(r'<div class="pub-num">\d+</div>', f'<div class="pub-num">{n}</div>', b)
+            for n, b in enumerate(chosen, 1)
+        ]
+        body = "".join(f"\n\n    {b}" for b in numbered)
+        html, found = section.subn(lambda m: f"{m.group(1)}{body}\n\n  {m.group(2)}", html)
+        if found != 1:
+            raise RuntimeError(f"Could not find #{list_id} in the page")
+    return html
 
 
 def update_stats(html: str) -> str:
     entries = re.findall(r'<article class="pub-entry"([^>]*)>', html)
+    apps = sum('data-type="software"' in attrs for attrs in entries)
+    entries = [attrs for attrs in entries if 'data-type="software"' not in attrs]
     types = []
     years = []
     for attrs in entries:
@@ -330,7 +449,8 @@ def update_stats(html: str) -> str:
         "Publications": str(total),
         "Journal Articles": str(types.count("journal-article")),
         "Preprints": str(types.count("preprint")),
-        "Reports &amp; Conference": str(types.count("other") + types.count("conference-paper")),
+        "Reports &amp; Conference": str(sum(types.count(t) for t in ("other", "registration", "conference-paper", "poster"))),
+        "Apps &amp; Software": str(apps),
     }
     for label, value in counts.items():
         pattern = re.compile(
@@ -351,7 +471,7 @@ def update_stats(html: str) -> str:
         r"\g<1>" + str(total) + r"\g<2>" + str(total) + r"\g<3>",
         html,
     )
-    return html
+    return re.sub(r'(<span id="countApps">)[^<]*(</span>)', r"\g<1>" + str(apps) + r"\g<2>", html)
 
 
 def update_footer_date(html: str) -> str:
@@ -361,7 +481,7 @@ def update_footer_date(html: str) -> str:
 
 
 def main() -> int:
-    orcid = sys.argv[sys.argv.index("--orcid") + 1] if "--orcid" in sys.argv else __import__("os").environ.get("ORCID_ID", DEFAULT_ORCID)
+    orcid = sys.argv[sys.argv.index("--orcid") + 1] if "--orcid" in sys.argv else os.environ.get("ORCID_ID", DEFAULT_ORCID)
     page_path = Path(sys.argv[sys.argv.index("--file") + 1]) if "--file" in sys.argv else Path(DEFAULT_PAGE)
 
     print(f"Fetching ORCID works for {orcid} ...")
@@ -371,34 +491,41 @@ def main() -> int:
         print(f"FATAL: ORCID API request failed: {exc}")
         return 1
 
-    works = merge_orcid_duplicates(parse_orcid_works(data))
-    if not works:
+    orcid_works = parse_orcid_works(data)
+    if not orcid_works:
         print("FATAL: ORCID profile returned no works (unexpected).")
         return 1
-    print(f"  {len(works)} distinct works on ORCID")
+
+    owner = os.environ.get("GITHUB_OWNER", DEFAULT_GITHUB_OWNER)
+    zenodo = fetch_optional("Zenodo", f"{ZENODO_API}?" + urllib.parse.urlencode(
+        {"q": f'creators.orcid:"{orcid}"', "size": 25, "sort": "-publication_date"}))
+    software = fetch_optional("DataCite", f"{DATACITE_API}?" + urllib.parse.urlencode(
+        {"query": f"types.resourceTypeGeneral:Software AND titles.title:{owner}*", "page[size]": 200}))
+    works = merge_orcid_duplicates(
+        orcid_works + parse_zenodo_works(zenodo, orcid) + parse_datacite_software(software, owner)
+    )
+    print(f"  {len(works)} distinct works on ORCID and Zenodo")
 
     html = page_path.read_text(encoding="utf-8")
     page = parse_page(html)
     print(f"  {len(page['entry_blocks'])} entries currently on the page")
 
-    new_works = [w for w in works if not matches_page(w, page["dois"], page["urls"], page["titles"])]
-    if not new_works:
-        print("No new publications found. Page is already up to date.")
-        return 0
-
+    new_works = [w for w in works if not matches_page(w, page["dois"], page["urls"], page["titles"], page["repos"])]
     print(f"{len(new_works)} new publication(s):")
     for w in new_works:
         print(f"  + [{w['type']}] {w['title'][:90]}")
 
     for w in new_works:
         crossref_venue(w)
+        correct_type(w)
 
-    new_works.sort(key=lambda w: (w["year"], w["month"]), reverse=True)
-    blocks = [build_entry(w) for w in new_works]
-    html = insert_new_entries(html, blocks)
-    html = renumber(html)
-    html = update_stats(html)
-    html = update_footer_date(html)
+    updated = update_stats(rebuild_lists(html, [build_entry(w) for w in new_works]))
+    if new_works:
+        updated = update_footer_date(updated)
+    if updated == html:
+        print("Page is already up to date.")
+        return 0
+    html = updated
 
     page_path.write_text(html, encoding="utf-8")
     print(f"Wrote {page_path} ({len(new_works)} added, {len(page['entry_blocks']) + len(new_works)} total)")

@@ -5,6 +5,7 @@ import {
   extractDoi,
   isFetchableUrl,
   mergeDrafts,
+  typeFromDataCite,
 } from "@/lib/publication-ingest";
 
 const springerLink = "https://link.springer.com/article/10.1186/s43043-026-00382-6";
@@ -71,6 +72,28 @@ describe("publication link ingest", () => {
       description: "Co-authored with Ada Lovelace",
     });
     expect(mergeDrafts(csl, { ...csl, venue: "Figshare" }).venue).toBe("Figshare");
+  });
+
+  it("does not call repository records journal articles", () => {
+    expect(typeFromDataCite("StudyRegistration", "Pre-registration")).toBe("registration");
+    expect(typeFromDataCite("Text", "Poster")).toBe("poster");
+    expect(typeFromDataCite("Software", "")).toBe("software");
+    expect(
+      draftFromCsl(
+        { title: "OMRI", type: "article", DOI: "10.17605/osf.io/7fa9r" },
+        "https://osf.io/7fa9r",
+      ).type,
+    ).toBe("");
+    expect(
+      draftFromCsl(
+        { title: "P", type: "article-journal", DOI: "10.5281/zenodo.1" },
+        "https://zenodo.org/records/1",
+      ).type,
+    ).toBe("");
+    expect(
+      draftFromCsl({ title: "J", type: "article-journal", DOI: "10.1186/x" }, "https://example.org")
+        .type,
+    ).toBe("journal-article");
   });
 
   it("refuses links the server must not fetch", () => {

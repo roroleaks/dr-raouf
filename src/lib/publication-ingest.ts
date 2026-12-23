@@ -1,9 +1,22 @@
 // Turns a pasted paper link into the fields the publication editor saves.
 // Pure functions only: the network calls live in publication-ingest.functions.ts.
 
+export const PUBLICATION_TYPES = [
+  { value: "journal-article", label: "Journal article" },
+  { value: "preprint", label: "Preprint" },
+  { value: "conference-paper", label: "Conference paper" },
+  { value: "poster", label: "Poster" },
+  { value: "registration", label: "Study registration" },
+  { value: "other", label: "Report or other" },
+  { value: "software", label: "Software / app" },
+] as const;
+
+export type PublicationType = (typeof PUBLICATION_TYPES)[number]["value"];
+
 export type PublicationDraft = {
   title: string;
-  type: "journal-article" | "preprint" | "conference-paper" | "other" | "software";
+  /** Empty when the source does not say; the editor then has to choose. */
+  type: PublicationType | "";
   publication_year: number | null;
   venue: string;
   doi: string;
@@ -73,13 +86,43 @@ export function coAuthorNote(authors: string[]): string {
   return others.length ? `Co-authored with ${others.join(", ")}` : "";
 }
 
-function mapType(raw: string): PublicationDraft["type"] {
+/** Repositories (Zenodo, Figshare, ResearchGate, OSF) host files; they are not journals. */
+const REPOSITORY_DOI = /^10\.(5281|6084|13140|17605)\//;
+
+/** Zenodo, OSF and similar registries state what a record is; "" means they do not say. */
+export function typeFromDataCite(general: string, specific: string): PublicationDraft["type"] {
+  if (/poster/i.test(specific)) return "poster";
+  switch (general.toLowerCase()) {
+    case "studyregistration":
+      return "registration";
+    case "software":
+      return "software";
+    case "preprint":
+      return "preprint";
+    case "conferencepaper":
+    case "conferenceproceeding":
+      return "conference-paper";
+    case "journalarticle":
+    case "journal":
+    case "report":
+    case "dataset":
+      return "other";
+    default:
+      return /preprint/i.test(specific) ? "preprint" : "";
+  }
+}
+
+function mapType(raw: string, doi: string, link: string): PublicationDraft["type"] {
   const value = raw.toLowerCase();
+  if (/^https?:\/\/(www\.)?github\.com\//i.test(link)) return "software";
+  if (/registration/.test(value)) return "registration";
+  if (/poster/.test(value)) return "poster";
   if (/posted-content|preprint/.test(value)) return "preprint";
   if (/conference|proceedings/.test(value)) return "conference-paper";
   if (/software/.test(value)) return "software";
   if (/report|dataset|book|chapter|thesis|other/.test(value)) return "other";
-  return "journal-article";
+  if (/journal|review|research/.test(value) && !REPOSITORY_DOI.test(doi)) return "journal-article";
+  return "";
 }
 
 function venueWithVolume(journal: string, volume: string, year: number | null): string {
@@ -123,7 +166,7 @@ export function draftFromCsl(csl: CslRecord, link: string): PublicationDraft {
   const journal = tidy(csl["container-title"]) || tidy(csl.publisher);
   return {
     title: tidy(csl.title),
-    type: mapType(csl.type ?? ""),
+    type: mapType(csl.type ?? "", csl.DOI ? cleanDoi(csl.DOI) : "", link),
     publication_year: year,
     venue: venueWithVolume(journal, csl.volume ? String(csl.volume) : "", year),
     doi: csl.DOI ? cleanDoi(csl.DOI) : "",
@@ -184,7 +227,7 @@ export function draftFromHtml(html: string, link: string): PublicationDraft {
     title: first("citation_title", "dc.title", "og:title"),
     type: tags.has("citation_conference_title")
       ? "conference-paper"
-      : mapType(/article|review/i.test(kind) ? "" : kind),
+      : mapType(tags.has("citation_journal_title") ? `journal ${kind}` : kind, doi, link),
     publication_year: year,
     venue: venueWithVolume(journal, first("citation_volume", "prism.volume"), year),
     doi,
@@ -201,7 +244,7 @@ export function mergeDrafts(
   if (!fallback) return primary;
   return {
     title: primary.title || fallback.title,
-    type: primary.type,
+    type: primary.type || fallback.type,
     publication_year: primary.publication_year ?? fallback.publication_year,
     venue: primary.venue || fallback.venue,
     doi: primary.doi || fallback.doi,

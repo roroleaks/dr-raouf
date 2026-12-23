@@ -8,13 +8,18 @@ import {
   extractDoi,
   isFetchableUrl,
   mergeDrafts,
+  typeFromDataCite,
   type CslRecord,
   type PublicationDraft,
 } from "./publication-ingest";
 
+type DataCiteRecord = {
+  data?: { attributes?: { types?: { resourceTypeGeneral?: string; resourceType?: string } } };
+};
+
 const Input = z.object({ url: z.string().trim().min(8).max(1000) });
 const MAX_PAGE_BYTES = 4 * 1024 * 1024;
-const USER_AGENT = "Mozilla/5.0 (compatible; RoshdyPublicationsBot/1.0)";
+const USER_AGENT = "Mozilla/5.0 (compatible; PublicationsBot/1.0)";
 
 async function readCitationJson(doi: string): Promise<CslRecord | null> {
   try {
@@ -29,6 +34,28 @@ async function readCitationJson(doi: string): Promise<CslRecord | null> {
   } catch {
     return null;
   }
+}
+
+/** Crossref DOIs are not in DataCite, so "" is the normal answer for journal papers. */
+async function readDataCiteType(doi: string): Promise<PublicationDraft["type"]> {
+  try {
+    const res = await fetch(`https://api.datacite.org/dois/${encodeURIComponent(doi)}`, {
+      headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return "";
+    const types = ((await res.json()) as DataCiteRecord).data?.attributes?.types;
+    return typeFromDataCite(types?.resourceTypeGeneral ?? "", types?.resourceType ?? "");
+  } catch {
+    return "";
+  }
+}
+
+async function readByDoi(doi: string, link: string): Promise<PublicationDraft | null> {
+  const [csl, type] = await Promise.all([readCitationJson(doi), readDataCiteType(doi)]);
+  if (!csl) return null;
+  const draft = draftFromCsl(csl, link);
+  return type ? { ...draft, type } : draft;
 }
 
 async function readPage(url: string): Promise<string | null> {
@@ -81,8 +108,7 @@ export const ingestPublicationUrl = createServerFn({ method: "POST" })
     if (!isFetchableUrl(link)) return { error: "Paste a public https:// link to the paper." };
 
     let doi = extractDoi(link);
-    const csl = doi ? await readCitationJson(doi) : null;
-    const cslDraft = csl ? draftFromCsl(csl, link) : null;
+    const cslDraft = doi ? await readByDoi(doi, link) : null;
 
     // The page also fills what the registry lacks, such as new papers not yet indexed.
     const needPage = !cslDraft || !cslDraft.title || !cslDraft.publication_year || !cslDraft.venue;
@@ -92,10 +118,10 @@ export const ingestPublicationUrl = createServerFn({ method: "POST" })
 
     if (!cslDraft && pageDraft?.doi && pageDraft.doi !== doi) {
       doi = pageDraft.doi;
-      const pageCsl = await readCitationJson(doi);
-      if (pageCsl) {
+      const byDoi = await readByDoi(doi, pageDraft.url);
+      if (byDoi) {
         return {
-          draft: mergeDrafts(draftFromCsl(pageCsl, pageDraft.url), pageDraft),
+          draft: mergeDrafts(byDoi, pageDraft),
           source: "doi+page",
         };
       }

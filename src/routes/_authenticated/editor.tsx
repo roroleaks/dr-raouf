@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { cleanDoi } from "@/lib/publication-ingest";
+import { PUBLICATION_TYPES, cleanDoi } from "@/lib/publication-ingest";
 import { ingestPublicationUrl } from "@/lib/publication-ingest.functions";
 
 export const Route = createFileRoute("/_authenticated/editor")({
@@ -40,21 +40,13 @@ type FormValues = {
 
 const emptyForm: FormValues = {
   title: "",
-  type: "journal-article",
+  type: "",
   publication_year: String(new Date().getFullYear()),
   venue: "",
   doi: "",
   url: "",
   description: "",
 };
-
-const publicationTypes = [
-  { value: "journal-article", label: "Journal article" },
-  { value: "preprint", label: "Preprint" },
-  { value: "conference-paper", label: "Conference paper" },
-  { value: "other", label: "Report or other" },
-  { value: "software", label: "Software / code" },
-];
 
 /** Titles and DOIs already hard-coded on the public page, so a paper is not listed twice. */
 async function fetchPublicPageText() {
@@ -121,6 +113,15 @@ function PublicationEditor() {
     setDuplicateNote(null);
   }
 
+  async function isOnFixedList(doi: string, title: string) {
+    const doiKey = doi ? cleanDoi(doi) : "";
+    const titleKey = normalizeTitle(title);
+    const page = await fetchPublicPageText();
+    return Boolean(
+      page && ((doiKey && page.includes(doiKey)) || (titleKey.length > 20 && normalizeTitle(page).includes(titleKey))),
+    );
+  }
+
   async function findDuplicate(doi: string, title: string) {
     const doiKey = doi ? cleanDoi(doi) : "";
     const titleKey = normalizeTitle(title);
@@ -128,8 +129,7 @@ function PublicationEditor() {
       (p) => (doiKey && p.doi && cleanDoi(p.doi) === doiKey) || (titleKey && normalizeTitle(p.title) === titleKey),
     );
     if (inList) return "This paper is already in the editor list. Edit that entry instead of adding it again.";
-    const page = await fetchPublicPageText();
-    if (page && ((doiKey && page.includes(doiKey)) || (titleKey.length > 20 && normalizeTitle(page).includes(titleKey)))) {
+    if (await isOnFixedList(doi, title)) {
       return "This paper already appears on the public page.";
     }
     return null;
@@ -154,7 +154,7 @@ function PublicationEditor() {
       setForm({
         title: draft.title,
         type: draft.type,
-        publication_year: draft.publication_year ? String(draft.publication_year) : String(new Date().getFullYear()),
+        publication_year: draft.publication_year ? String(draft.publication_year) : "",
         venue: draft.venue,
         doi: draft.doi,
         url: draft.url,
@@ -183,12 +183,21 @@ function PublicationEditor() {
     });
     setNotice(null);
     setDuplicateNote(null);
+    void isOnFixedList(publication.doi ?? "", publication.title).then((onPage) => {
+      if (onPage) {
+        setDuplicateNote("Visitors see this work from the site's fixed list, so changes saved here do not show on the public page.");
+      }
+    });
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function submitPublication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!form.type) {
+      setNotice({ kind: "error", text: "Choose what kind of work this is." });
+      return;
+    }
     const year = Number(form.publication_year);
     if (!Number.isInteger(year) || year < 1000 || year > 9999) {
       setNotice({ kind: "error", text: "Enter a valid four-digit publication year." });
@@ -319,9 +328,9 @@ function PublicationEditor() {
                 <div className="grid gap-2">
                   <Label htmlFor="publication-type">Type</Label>
                   <Select value={form.type} onValueChange={(type) => setForm({ ...form, type })}>
-                    <SelectTrigger id="publication-type"><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="publication-type"><SelectValue placeholder="Choose a type" /></SelectTrigger>
                     <SelectContent>
-                      {publicationTypes.map((option) => (
+                      {PUBLICATION_TYPES.map((option) => (
                         <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
                       ))}
                     </SelectContent>
@@ -392,7 +401,7 @@ function PublicationEditor() {
                     <div className="min-w-0">
                       <h3 className="font-medium leading-snug">{publication.title}</h3>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {publicationTypes.find((option) => option.value === publication.type)?.label ?? publication.type}
+                        {PUBLICATION_TYPES.find((option) => option.value === publication.type)?.label ?? publication.type}
                         {publication.venue ? ` · ${publication.venue}` : ""} · {publication.publication_year}
                       </p>
                     </div>
