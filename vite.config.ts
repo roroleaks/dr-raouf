@@ -9,7 +9,19 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Lovable serves uploaded images from /__l5e/ on its own hosting. Other hosts do not
+// have them, so a Vercel build forwards that path to the Lovable site.
+const vercelImages: { preset?: string; vercel: object } = {
+  vercel: {
+    config: {
+      version: 3,
+      routes: [{ src: "^/__l5e/(.*)$", dest: "https://dr-raouf.lovable.app/__l5e/$1" }],
+    },
+  },
+};
+
 export default defineConfig({
+  nitro: vercelImages,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

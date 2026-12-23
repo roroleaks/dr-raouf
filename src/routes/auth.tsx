@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
-import { isPublicationEditor } from "@/lib/publication-access";
+import { PUBLICATION_EDITOR_EMAIL, isPublicationEditor } from "@/lib/publication-access";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -26,15 +26,13 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type SignInProvider = "google" | "lovable";
-
 function AuthPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { notice } = Route.useSearch();
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
-  const [pendingProvider, setPendingProvider] = useState<SignInProvider | null>(null);
+  const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -66,19 +64,20 @@ function AuthPage() {
     };
   }, [navigate]);
 
-  async function signIn(provider: SignInProvider) {
-    setPendingProvider(provider);
+  // Only the editor's Gmail account can edit, so sign-in is Google-only and
+  // pre-selects that account.
+  async function signIn() {
+    setPending(true);
     setMessage(null);
     try {
-      const redirectUri = `${window.location.origin}/auth/callback`;
-      const options = provider === "google"
-        ? { redirect_uri: redirectUri, extraParams: { prompt: "select_account" } }
-        : { redirect_uri: redirectUri };
-      const result = await lovable.auth.signInWithOAuth(provider, options);
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: `${window.location.origin}/auth/callback`,
+        extraParams: { prompt: "select_account", login_hint: PUBLICATION_EDITOR_EMAIL },
+      });
 
       if (result.error) {
         setMessage("Sign-in could not be completed. Please try again.");
-        setPendingProvider(null);
+        setPending(false);
         return;
       }
       if (result.redirected) return;
@@ -86,19 +85,19 @@ function AuthPage() {
       const { data: current, error } = await supabase.auth.getUser();
       if (error || !current.user) {
         setMessage("Your sign-in did not finish. Please try again.");
-        setPendingProvider(null);
+        setPending(false);
         return;
       }
       if (!isPublicationEditor(current.user.email)) {
         setUser(current.user);
-        setMessage("This account cannot edit publications. Choose the authorized account or sign out.");
-        setPendingProvider(null);
+        setMessage(`This account cannot edit publications. Sign out, then sign in with ${PUBLICATION_EDITOR_EMAIL}.`);
+        setPending(false);
         return;
       }
       await navigate({ to: "/editor", replace: true });
     } catch {
       setMessage("Sign-in could not be completed. Please try again.");
-      setPendingProvider(null);
+      setPending(false);
     }
   }
 
@@ -124,12 +123,12 @@ function AuthPage() {
         <p className="mb-3 text-sm font-semibold text-muted-foreground">PRIVATE ACCESS</p>
         <h1 className="text-3xl font-semibold">Publication editor</h1>
         <p className="mt-3 max-w-lg leading-relaxed text-muted-foreground">
-          Sign in with the authorized account to manage the publications shown on the front page.
+          Sign in with the editor Gmail account to add or update the publications shown on the front page.
         </p>
 
         {notice === "restricted" && (
           <p role="alert" className="mt-6 border-l-2 border-destructive pl-4 text-sm text-destructive">
-            This account does not have permission to edit publications.
+            This account does not have permission to edit publications. Sign out and use the editor Gmail account.
           </p>
         )}
         {message && <p role="alert" className="mt-6 text-sm text-destructive">{message}</p>}
@@ -142,8 +141,8 @@ function AuthPage() {
               type="button"
               variant="outline"
               className="google-signin-button h-10 w-full gap-2.5 px-3"
-              disabled={pendingProvider !== null}
-              onClick={() => void signIn("google")}
+              disabled={pending}
+              onClick={() => void signIn()}
             >
               <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
@@ -151,16 +150,7 @@ function AuthPage() {
                 <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
                 <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
               </svg>
-              <span>{pendingProvider === "google" ? "Connecting…" : "Sign in with Google"}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 w-full"
-              disabled={pendingProvider !== null}
-              onClick={() => void signIn("lovable")}
-            >
-              {pendingProvider === "lovable" ? "Connecting…" : "Sign in with Lovable"}
+              <span>{pending ? "Connecting…" : "Sign in with Gmail"}</span>
             </Button>
             {user && !isPublicationEditor(user.email) && (
               <Button type="button" variant="ghost" onClick={() => void signOut()}>
