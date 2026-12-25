@@ -125,10 +125,104 @@ function mapType(raw: string, doi: string, link: string): PublicationDraft["type
   return "";
 }
 
-function venueWithVolume(journal: string, volume: string, year: number | null): string {
+function venueWithVolume(
+  journal: string,
+  volume: string,
+  year: number | null,
+  issue = "",
+  pages = "",
+): string {
   if (!journal) return "";
-  if (!volume) return journal;
-  return `${journal} (Vol. ${volume}${year ? `, ${year}` : ""})`;
+  const parts = [
+    volume && `Vol. ${volume}`,
+    issue && `Issue ${issue}`,
+    pages && `pp. ${pages.replace(/\s*[-–]+\s*/g, "–")}`,
+  ].filter(Boolean);
+  if (!parts.length) return journal;
+  return `${journal} (${[...parts, year].filter(Boolean).join(", ")})`;
+}
+
+/** The part of a journal link that names the article: its number, or else its slug. */
+function articleKey(url: URL): string | null {
+  const numbers = url.pathname.match(/\d{4,}/g);
+  if (numbers) return numbers[numbers.length - 1] ?? null;
+  const slug = url.pathname.split("/").filter(Boolean).pop() ?? "";
+  return slug.length >= 12 ? slug.replace(/\.\w{2,5}$/, "").toLowerCase() : null;
+}
+
+/** True when two links on the same journal website name the same article. */
+export function sameArticle(a: string, b: string): boolean {
+  try {
+    const [first, second] = [new URL(a), new URL(b)];
+    const [hostA, hostB] = [first, second].map((u) =>
+      u.hostname.toLowerCase().replace(/^www\./, ""),
+    );
+    const sameSite =
+      hostA === hostB || hostA!.endsWith(`.${hostB}`) || hostB!.endsWith(`.${hostA}`);
+    const key = articleKey(first);
+    return sameSite && key !== null && key === articleKey(second);
+  } catch {
+    return false;
+  }
+}
+
+const letters = (value: string) => value.toLowerCase().replace(/[^a-z]/g, "");
+
+/** True when a link spells out the start of a paper's title, as many publishers' links do. */
+export function linkSpellsTitle(link: string, title: string): boolean {
+  try {
+    const last = new URL(link).pathname.split("/").filter(Boolean).pop() ?? "";
+    const slug = letters(last.replace(/\.\w{2,5}$/, ""));
+    return slug.length >= 25 && letters(title).startsWith(slug);
+  } catch {
+    return false;
+  }
+}
+
+export type OwnWork = {
+  title: string;
+  type: string;
+  journal: string;
+  year: number | null;
+  doi: string;
+  url: string;
+};
+
+export function draftFromOwnWork(work: OwnWork, link: string): PublicationDraft {
+  return {
+    title: work.title,
+    type: PUBLICATION_TYPES.find(({ value }) => value === work.type)?.value ?? "",
+    publication_year: work.year,
+    venue: work.journal,
+    doi: work.doi,
+    url: link,
+    description: "",
+  };
+}
+
+/** A repository copy names Zenodo or Figshare as its venue; the ORCID record can name the journal. */
+export function preferJournal(draft: PublicationDraft, works: OwnWork[]): PublicationDraft {
+  if (!isRepositoryDoi(draft.doi)) return draft;
+  const work = works.find(
+    (w) => w.type === "journal-article" && w.journal && letters(w.title) === letters(draft.title),
+  );
+  return work ? { ...draft, type: "journal-article", venue: work.journal } : draft;
+}
+
+export function isRepositoryDoi(doi: string): boolean {
+  return REPOSITORY_DOI.test(doi);
+}
+
+/** Names what the editor still has to fill in. */
+export function missingDetails(draft: Omit<PublicationDraft, "type"> & { type: string }): string[] {
+  return [
+    !draft.title && "title",
+    !draft.type && "type",
+    !draft.publication_year && "year",
+    !draft.venue && "journal",
+    !draft.doi && "DOI",
+    !draft.description && "co-authors or description",
+  ].filter((name): name is string => Boolean(name));
 }
 
 function yearFrom(value: string): number | null {
@@ -144,6 +238,8 @@ export type CslRecord = {
   publisher?: string;
   type?: string;
   volume?: string | number;
+  issue?: string | number;
+  page?: string;
   DOI?: string;
   URL?: string;
   author?: CslName[];
@@ -168,7 +264,13 @@ export function draftFromCsl(csl: CslRecord, link: string): PublicationDraft {
     title: tidy(csl.title),
     type: mapType(csl.type ?? "", csl.DOI ? cleanDoi(csl.DOI) : "", link),
     publication_year: year,
-    venue: venueWithVolume(journal, csl.volume ? String(csl.volume) : "", year),
+    venue: venueWithVolume(
+      journal,
+      csl.volume ? String(csl.volume) : "",
+      year,
+      csl.issue ? String(csl.issue) : "",
+      csl.page ?? "",
+    ),
     doi: csl.DOI ? cleanDoi(csl.DOI) : "",
     url: link,
     description: coAuthorNote(authors),
@@ -229,7 +331,18 @@ export function draftFromHtml(html: string, link: string): PublicationDraft {
       ? "conference-paper"
       : mapType(tags.has("citation_journal_title") ? `journal ${kind}` : kind, doi, link),
     publication_year: year,
-    venue: venueWithVolume(journal, first("citation_volume", "prism.volume"), year),
+    venue: venueWithVolume(
+      journal,
+      first("citation_volume", "prism.volume"),
+      year,
+      first("citation_issue", "prism.number"),
+      [
+        first("citation_firstpage", "prism.startingpage"),
+        first("citation_lastpage", "prism.endingpage"),
+      ]
+        .filter(Boolean)
+        .join("-"),
+    ),
     doi,
     url: /^https?:\/\//i.test(pageUrl) ? pageUrl : link,
     description: coAuthorNote(authors),

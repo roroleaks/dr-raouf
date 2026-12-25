@@ -5,6 +5,10 @@ import {
   extractDoi,
   isFetchableUrl,
   mergeDrafts,
+  linkSpellsTitle,
+  missingDetails,
+  preferJournal,
+  sameArticle,
   typeFromDataCite,
 } from "@/lib/publication-ingest";
 
@@ -103,5 +107,76 @@ describe("publication link ingest", () => {
     expect(isFetchableUrl("http://169.254.169.254/latest")).toBe(false);
     expect(isFetchableUrl("http://192.168.1.4/")).toBe(false);
     expect(isFetchableUrl("file:///etc/passwd")).toBe(false);
+  });
+});
+
+describe("finding a paper from its journal link", () => {
+  const link = "https://ebwhj.journals.ekb.eg/new/en/articles/533652";
+
+  it("matches the address the publisher registered", () => {
+    expect(sameArticle(link, "https://ebwhj.journals.ekb.eg/article_533652.html")).toBe(true);
+    expect(sameArticle("https://journals.ekb.eg/article_533652.html", link)).toBe(true);
+  });
+
+  it("does not match another article or another website", () => {
+    expect(sameArticle(link, "https://ebwhj.journals.ekb.eg/article_533653.html")).toBe(false);
+    expect(sameArticle(link, "https://example.org/article_533652.html")).toBe(false);
+    expect(sameArticle(link, "")).toBe(false);
+  });
+
+  it("keeps volume, issue and pages", () => {
+    const draft = draftFromCsl(
+      {
+        title: "T",
+        type: "journal-article",
+        "container-title": "Journal",
+        volume: "16",
+        issue: "1",
+        page: "1-8",
+        issued: { "date-parts": [[2026]] },
+      },
+      link,
+    );
+    expect(draft.venue).toBe("Journal (Vol. 16, Issue 1, pp. 1–8, 2026)");
+  });
+});
+
+describe("the researcher's own record", () => {
+  const work = {
+    title: "Healing Beyond Tissue: Relational Well-Being and Outcomes",
+    type: "journal-article",
+    journal: "A Journal",
+    year: 2026,
+    doi: "",
+    url: "",
+  };
+  const copy = {
+    title: work.title,
+    type: "other" as const,
+    publication_year: 2026,
+    venue: "Zenodo",
+    doi: "10.5281/zenodo.1",
+    url: "https://doi.org/10.5281/zenodo.1",
+    description: "",
+  };
+
+  it("recognises a title spelled out in a link", () => {
+    const base = "https://example.org/articles/";
+    expect(
+      linkSpellsTitle(base + "healing-beyond-tissue-relational-wellbeing-an.pdf", work.title),
+    ).toBe(true);
+    expect(linkSpellsTitle(base + "healing.pdf", work.title)).toBe(false);
+  });
+
+  it("names the journal for a repository copy only", () => {
+    expect(preferJournal(copy, [work])).toMatchObject({
+      type: "journal-article",
+      venue: "A Journal",
+    });
+    expect(preferJournal({ ...copy, doi: "10.1186/x" }, [work]).venue).toBe("Zenodo");
+  });
+
+  it("lists what is still missing", () => {
+    expect(missingDetails(copy)).toEqual(["co-authors or description"]);
   });
 });

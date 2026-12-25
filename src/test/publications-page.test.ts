@@ -26,6 +26,16 @@ const stat = (label: string) =>
 // The same rows the editor database held when the repeats were reported.
 const rows = [
   {
+    id: "self-reported",
+    title:
+      "Self-Reported Use, Attitudes, and Practices of Medical Professionals Toward Generative Artificial Intelligence in Clinical Settings : A Cross-Sectional Study in Egypt",
+    type: "journal-article",
+    publication_year: 2026,
+    venue: "Changed journal name",
+    doi: "https://doi.org/10.21608/ebwhj.2026.512202.1609",
+    url: "https://ebwhj.journals.ekb.eg/new/en/articles/533652",
+  },
+  {
     title:
       "A Novel Approach: Implementing A Breaking Bad News Protocol in The ICSI Failure Meeting SPIKES, ABCDE, SAAIQ, BREAKS or SAD NEWS — What the Evidence Supports When A Cycle Fails",
     type: "journal-article",
@@ -63,6 +73,17 @@ const rows = [
   },
 ];
 
+const sync = (publications: object[]) => {
+  const win = doc.defaultView!;
+  win.dispatchEvent(
+    new win.MessageEvent("message", {
+      origin: "https://example.test",
+      source: win,
+      data: { type: "publications:sync", publications },
+    }),
+  );
+};
+
 describe("public publications page", () => {
   beforeAll(() => {
     const dom = new JSDOM(html, {
@@ -95,20 +116,33 @@ describe("public publications page", () => {
   it("adds database rows without repeating or misfiling them", () => {
     const papers = titles("#pubList").length;
     const apps = titles("#softwareList").length;
-    const { defaultView: win } = doc;
-    win!.dispatchEvent(
-      new win!.MessageEvent("message", {
-        origin: "https://example.test",
-        source: win!,
-        data: { type: "publications:sync", publications: rows },
-      }),
-    );
+    sync(rows);
     expect(titles("#pubList")).toHaveLength(papers + 1);
     expect(titles("#softwareList")).toHaveLength(apps + 1);
     const omri = [...doc.querySelectorAll("#pubList .pub-entry")].find((node) =>
       node.textContent?.includes("OMRI registration"),
     );
     expect(omri?.getAttribute("data-type")).toBe("registration");
+    checkList();
+  });
+
+  it("shows details saved in the editor and keeps what they leave out", () => {
+    sync(rows);
+    const entry = doc.querySelector('[data-publication-id="self-reported"]');
+    const links = [...(entry?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"));
+    expect(entry?.querySelector(".pub-venue")?.textContent).toBe("Changed journal name");
+    expect(entry?.querySelector(".year-badge")?.textContent).toBe("2026-10");
+    expect(entry?.querySelector(".note")?.textContent).toContain("Rania Anwar Mohamed");
+    expect(links[0]).toBe("https://ebwhj.journals.ekb.eg/new/en/articles/533652");
+    expect(links).toContain("https://www.researchgate.net/publication/416239417");
+    expect(titles("#softwareList")).toContain("AIVF");
+  });
+
+  it("restores the built-in details when an editor entry goes away", () => {
+    sync(rows);
+    sync([]);
+    expect(doc.querySelectorAll("[data-database-publication]")).toHaveLength(0);
+    expect(titles("#softwareList")).not.toContain("AIVF");
     checkList();
   });
 });
