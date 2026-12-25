@@ -44,7 +44,9 @@ const rows = [
     url: null,
   },
   {
+    id: "ai-pico",
     title: "AI-PICO: renamed",
+    venue: "Journal of Current Medical Research and Practice",
     type: "journal-article",
     publication_year: 2026,
     doi: "https://doi.org/10.21608/JCMRP.2026.527631.1596",
@@ -136,6 +138,9 @@ describe("public publications page", () => {
     expect(links[0]).toBe("https://ebwhj.journals.ekb.eg/new/en/articles/533652");
     expect(links).toContain("https://www.researchgate.net/publication/416239417");
     expect(titles("#softwareList")).toContain("AIVF");
+    expect(doc.querySelector('[data-publication-id="ai-pico"] .pub-venue')?.textContent).toContain(
+      "pp. 245–249",
+    );
   });
 
   it("restores the built-in details when an editor entry goes away", () => {
