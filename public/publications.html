@@ -1456,6 +1456,7 @@
     entry.dataset.type = type;
     entry.dataset.year = year;
     entry.dataset.databasePublication = 'true';
+    if (item.id) entry.dataset.publicationId = item.id;
 
     const number = document.createElement('div');
     number.className = 'pub-num';
@@ -1515,20 +1516,59 @@
     return entry;
   }
 
+  // Details saved in the editor replace the built-in ones. Whatever the editor entry
+  // leaves blank (journal, note, DOI, month, extra links) is kept from the built-in entry.
+  function mergeIntoBuiltIn(item, builtIn) {
+    const text = selector => builtIn.querySelector(selector)?.textContent.trim() || '';
+    const links = Array.from(builtIn.querySelectorAll('.pub-link'));
+    const itemUrl = safeExternalUrl(item.url);
+    const entry = createPublication({
+      ...item,
+      venue: String(item.venue || '').trim() || text('.pub-venue'),
+      description: String(item.description || '').trim() || text('.note'),
+      doi: cleanDoi(item.doi) || cleanDoi(text('.doi')),
+      url: itemUrl || links[0]?.href
+    });
+    entry.dataset.replacesBuiltIn = 'true';
+
+    const year = String(item.publication_year);
+    if (text('.year-badge').startsWith(`${year}-`)) entry.querySelector('.year-badge').textContent = text('.year-badge');
+
+    const identify = href => (/^https?:\/\/(dx\.)?doi\.org\//i.test(href) ? cleanDoi(href) : href.toLowerCase().replace(/\/$/, ''));
+    const shown = new Set(Array.from(entry.querySelectorAll('.pub-link'), link => identify(link.href)));
+    const container = entry.querySelector('.pub-links');
+    links.forEach((link, index) => {
+      // The editor's link stands in for the built-in main link on the same website.
+      if (index === 0 && itemUrl && new URL(itemUrl).host === new URL(link.href).host) return;
+      if (shown.has(identify(link.href))) return;
+      const extra = link.cloneNode(true);
+      extra.classList.remove('primary');
+      container?.append(extra);
+    });
+    return entry;
+  }
+
+  const builtInEntries = [...entriesIn(list), ...entriesIn(softwareList)];
+
   function syncPublications(publications) {
-    document.querySelectorAll('[data-database-publication="true"]').forEach(entry => entry.remove());
-    const seen = new Set();
-    [...entriesIn(list), ...entriesIn(softwareList)].forEach(entry => entryKeys(entry).forEach(key => seen.add(key)));
+    [...entriesIn(list), ...entriesIn(softwareList)].forEach(entry => entry.remove());
     const rows = Array.isArray(publications)
       ? publications.filter(item => item && typeof item.title === 'string' && Number.isFinite(Number(item.publication_year)))
       : [];
+    const shown = builtInEntries.map(builtIn => ({ builtIn, entry: builtIn, keys: entryKeys(builtIn), replaced: false }));
     rows.forEach(item => {
-      const entry = createPublication(item);
-      const keys = [...entryKeys(entry)];
-      if (keys.some(key => seen.has(key))) return;
-      keys.forEach(key => seen.add(key));
-      (entry.dataset.type === 'software' ? softwareList : list).append(entry);
+      const own = createPublication(item);
+      const keys = [...entryKeys(own)];
+      const match = shown.find(work => keys.some(key => work.keys.has(key)));
+      if (!match) {
+        shown.push({ entry: own, keys: new Set(keys), replaced: true });
+      } else if (!match.replaced) {
+        match.entry = mergeIntoBuiltIn(item, match.builtIn);
+        match.replaced = true;
+        keys.forEach(key => match.keys.add(key));
+      }
     });
+    shown.forEach(({ entry }) => (entry.dataset.type === 'software' ? softwareList : list).append(entry));
     sortAndNumber(list);
     sortAndNumber(softwareList);
     applyFilters();
@@ -1570,7 +1610,10 @@
 
   window.addEventListener('message', event => {
     if (event.origin !== window.location.origin || event.source !== window.parent) return;
-    if (event.data?.type === 'publications:sync') syncPublications(event.data.publications);
+    if (event.data?.type === 'publications:sync') {
+      syncPublications(event.data.publications);
+      window.parent.postMessage({ type: 'publications:shown' }, window.location.origin);
+    }
   });
   window.parent.postMessage({ type: 'publications:ready' }, window.location.origin);
   applyFilters();

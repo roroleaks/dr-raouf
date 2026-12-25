@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { PUBLICATION_TYPES, cleanDoi } from "@/lib/publication-ingest";
+import { PUBLICATION_TYPES, cleanDoi, missingDetails } from "@/lib/publication-ingest";
+import { findOnPublicPage, savedMessage } from "@/lib/public-page";
 import { ingestPublicationUrl } from "@/lib/publication-ingest.functions";
 
 export const Route = createFileRoute("/_authenticated/editor")({
@@ -61,6 +62,8 @@ async function fetchPublicPageText() {
 function normalizeTitle(value: string) {
   return value.toLowerCase().replace(/&[a-z#0-9]+;/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 }
+
+const IN_EDITOR_LIST = "This work is already in the list of existing publications. Edit that entry instead of adding it again.";
 
 async function fetchPublications() {
   const { data, error } = await supabase
@@ -113,24 +116,20 @@ function PublicationEditor() {
     setDuplicateNote(null);
   }
 
-  async function isOnFixedList(doi: string, title: string) {
+  function findInEditorList(doi: string, title: string) {
     const doiKey = doi ? cleanDoi(doi) : "";
     const titleKey = normalizeTitle(title);
-    const page = await fetchPublicPageText();
-    return Boolean(
-      page && ((doiKey && page.includes(doiKey)) || (titleKey.length > 20 && normalizeTitle(page).includes(titleKey))),
+    return publications.find(
+      (p) => (doiKey && p.doi && cleanDoi(p.doi) === doiKey) || (titleKey && normalizeTitle(p.title) === titleKey),
     );
   }
 
   async function findDuplicate(doi: string, title: string) {
     const doiKey = doi ? cleanDoi(doi) : "";
     const titleKey = normalizeTitle(title);
-    const inList = publications.find(
-      (p) => (doiKey && p.doi && cleanDoi(p.doi) === doiKey) || (titleKey && normalizeTitle(p.title) === titleKey),
-    );
-    if (inList) return "This paper is already in the editor list. Edit that entry instead of adding it again.";
-    if (await isOnFixedList(doi, title)) {
-      return "This paper already appears on the public page.";
+    const page = await fetchPublicPageText();
+    if (page && ((doiKey && page.includes(doiKey)) || (titleKey.length > 20 && normalizeTitle(page).includes(titleKey)))) {
+      return "This work is already on the public page. Saving will update its details there, not add it twice.";
     }
     return null;
   }
@@ -150,7 +149,19 @@ function PublicationEditor() {
         setShowForm(true);
         return;
       }
-      const draft = result.draft;
+      const read = result.draft;
+      const existing = findInEditorList(read.doi, read.title);
+      // Keep what was written by hand; fill anything the link did not give from the saved entry.
+      const draft = existing
+        ? {
+            ...read,
+            type: read.type || existing.type,
+            publication_year: read.publication_year ?? existing.publication_year,
+            venue: read.venue || existing.venue,
+            doi: read.doi || (existing.doi ?? ""),
+            description: existing.description || read.description,
+          }
+        : read;
       setForm({
         title: draft.title,
         type: draft.type,
@@ -161,8 +172,19 @@ function PublicationEditor() {
         description: draft.description,
       });
       setShowForm(true);
-      setDuplicateNote(await findDuplicate(draft.doi, draft.title));
-      setNotice({ kind: "success", text: "Details read from the link. Check them, then add the publication." });
+      setEditingId(existing?.id ?? null);
+      setDuplicateNote(
+        existing
+          ? "You already saved this work. Saving now updates that entry with the details below."
+          : await findDuplicate(draft.doi, draft.title),
+      );
+      const missing = missingDetails(draft);
+      setNotice({
+        kind: "success",
+        text: missing.length
+          ? `Details read from the link. Not found: ${missing.join(", ")}. Add what you can, then save.`
+          : "All details read from the link. Check them, then save.",
+      });
     } catch {
       setNotice({ kind: "error", text: "The link could not be read. Sign in again or try another link." });
     } finally {
@@ -183,11 +205,6 @@ function PublicationEditor() {
     });
     setNotice(null);
     setDuplicateNote(null);
-    void isOnFixedList(publication.doi ?? "", publication.title).then((onPage) => {
-      if (onPage) {
-        setDuplicateNote("Visitors see this work from the site's fixed list, so changes saved here do not show on the public page.");
-      }
-    });
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -201,6 +218,10 @@ function PublicationEditor() {
     const year = Number(form.publication_year);
     if (!Number.isInteger(year) || year < 1000 || year > 9999) {
       setNotice({ kind: "error", text: "Enter a valid four-digit publication year." });
+      return;
+    }
+    if (!editingId && findInEditorList(form.doi, form.title)) {
+      setNotice({ kind: "error", text: IN_EDITOR_LIST });
       return;
     }
 
@@ -218,8 +239,8 @@ function PublicationEditor() {
     };
 
     const result = editingId
-      ? await supabase.from("publications").update(values).eq("id", editingId)
-      : await supabase.from("publications").insert(values);
+      ? await supabase.from("publications").update(values).eq("id", editingId).select("id").single()
+      : await supabase.from("publications").insert(values).select("id").single();
 
     if (result.error) {
       setNotice({ kind: "error", text: "The publication was not saved. Check the details and try again." });
@@ -228,8 +249,10 @@ function PublicationEditor() {
     }
 
     try {
-      setPublications(await fetchPublications());
-      setNotice({ kind: "success", text: editingId ? "Publication updated." : "Publication added." });
+      const rows = await fetchPublications();
+      setPublications(rows);
+      const placement = await findOnPublicPage(rows, result.data.id);
+      setNotice({ kind: "success", text: savedMessage(placement, editingId !== null) });
       setEditingId(null);
       setForm({ ...emptyForm });
       setShowForm(false);
@@ -302,7 +325,7 @@ function PublicationEditor() {
                     onChange={(event) => setPaperLink(event.target.value)}
                   />
                   <Button type="submit" disabled={ingesting || !paperLink.trim()}>
-                    <Download aria-hidden="true" /> {ingesting ? "Reading…" : "Get details"}
+                    <Download aria-hidden="true" /> {ingesting ? "Reading, up to a minute…" : "Get details"}
                   </Button>
                 </div>
                 <p className="text-sm text-muted-foreground">
