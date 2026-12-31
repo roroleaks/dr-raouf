@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { SiteHero } from "@/components/SiteHero";
 import { conferences, otherEvents, type ConferenceEvent } from "@/lib/conferences";
 
 const description =
@@ -85,24 +86,9 @@ function Conferences() {
 
   return (
     <div className="conf-page">
-      <header className="conf-hero">
-        <div className="conf-hero-inner">
-          <img
-            src="/__l5e/assets-v1/beb362df-b11c-4922-a8c6-d6418a1e3f06/raouf-roshdy-portrait.jpg"
-            alt="Dr. Raouf Roshdy"
-            width={120}
-            height={120}
-          />
-          <div className="conf-hero-text">
-            <h1>Conferences and Workshops attended in 2026</h1>
-            <p>Dr Raouf Roshdy, 1 January to 26 December 2026</p>
-            <nav aria-label="Site pages">
-              <a href="/">← Scientific Publications</a>
-              <a href="/ai-projects">AI Medical Projects</a>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <SiteHero title="Conferences and Workshops attended in 2026" current="/conferences">
+        Dr Raouf Roshdy, 1 January to 26 December 2026
+      </SiteHero>
 
       <section className="conf-stats" aria-label="Totals">
         <div>
@@ -170,7 +156,7 @@ function Conferences() {
       </main>
 
       <footer className="conf-footer">
-        Raouf Roshdy, MD · <a href="/">Back to Scientific Publications</a>
+        Raouf Roshdy, MD · <a href="/">Back to home</a>
       </footer>
     </div>
   );

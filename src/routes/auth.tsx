@@ -115,7 +115,7 @@ function AuthPage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
           <p className="font-semibold">Raouf Roshdy, MD</p>
           <Button asChild variant="outline" size="sm">
-            <Link to="/"><ArrowLeft aria-hidden="true" /> Publications</Link>
+            <Link to="/publications"><ArrowLeft aria-hidden="true" /> Publications</Link>
           </Button>
         </div>
       </header>
@@ -123,7 +123,7 @@ function AuthPage() {
         <p className="mb-3 text-sm font-semibold text-muted-foreground">PRIVATE ACCESS</p>
         <h1 className="text-3xl font-semibold">Publication editor</h1>
         <p className="mt-3 max-w-lg leading-relaxed text-muted-foreground">
-          Sign in with the editor Gmail account to add or update the publications shown on the front page.
+          Sign in with the editor Gmail account to add or update the publications shown on the publications page.
         </p>
 
         {notice === "restricted" && (

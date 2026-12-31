@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 // @ts-expect-error jsdom ships no type declarations
 import { JSDOM } from "jsdom";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const html = readFileSync("public/publications.html", "utf8");
 let doc: Document;
@@ -149,5 +149,86 @@ describe("public publications page", () => {
     expect(doc.querySelectorAll("[data-database-publication]")).toHaveLength(0);
     expect(titles("#softwareList")).not.toContain("AIVF");
     checkList();
+  });
+});
+
+describe("live ORCID update", () => {
+  const work = (type: string, title: string, doi: string, journal?: string) => ({
+    "work-summary": [
+      {
+        type,
+        title: { title: { value: title } },
+        "journal-title": journal ? { value: journal } : null,
+        "publication-date": { year: { value: "2027" }, month: { value: "1" } },
+        url: null,
+        "external-ids": {
+          "external-id": doi
+            ? [
+                {
+                  "external-id-type": "doi",
+                  "external-id-value": doi,
+                  "external-id-relationship": "self",
+                },
+              ]
+            : [],
+        },
+      },
+    ],
+  });
+
+  const open = async (fetch: () => Promise<unknown>) => {
+    const dom = new JSDOM(html, {
+      runScripts: "dangerously",
+      url: "https://example.test/publications.html",
+      beforeParse: (window: { fetch: unknown }) => {
+        window.fetch = fetch;
+      },
+    });
+    const page: Document = dom.window.document;
+    await vi.waitFor(() =>
+      expect(page.getElementById("orcidStatus")?.textContent).not.toContain("Checking"),
+    );
+    return page;
+  };
+  const added = (page: Document) =>
+    [...page.querySelectorAll<HTMLElement>("[data-orcid-publication]")].map((entry) => [
+      entry.dataset["type"],
+      entry.querySelector(".pub-title")?.textContent,
+      entry.querySelector(".year-badge")?.textContent,
+    ]);
+
+  it("adds only works that are not listed yet, each once and in the right section", async () => {
+    const group = [
+      work("journal-article", "A brand new trial &amp; its results", "10.1000/new.1", "A Journal"),
+      work("journal-article", "A Brand New Trial & Its Results", "10.1000/new.2", "A Journal"),
+      work("journal-article", "Figshare deposit about something else", "10.6084/m9.figshare.1"),
+      work("software", "roroleaks/fresh-tool: v1", "10.5281/zenodo.1"),
+      // Already listed: by DOI, and by a slightly different title.
+      work("journal-article", "Any title", "10.1186/S43043-026-00382-6", "Any journal"),
+      work(
+        "preprint",
+        "Untitled Healing Beyond Tissue: Relational Well-Being, Psychosexual Stability, Body Image, Stress Biology, and",
+        "",
+      ),
+    ];
+    const page = await open(async () => ({ ok: true, json: async () => ({ group }) }));
+
+    expect(added(page)).toEqual([
+      ["journal-article", "A brand new trial & its results", "2027-01"],
+      ["other", "Figshare deposit about something else", "2027-01"],
+      ["software", "roroleaks/fresh-tool: v1", "2027-01"],
+    ]);
+    expect(page.querySelector("#pubList .pub-num")?.textContent).toBe("1");
+    expect(page.getElementById("orcidStatus")?.textContent).toContain("Up to date with ORCID");
+  });
+
+  it("keeps the saved list when ORCID cannot be reached", async () => {
+    const page = await open(async () => {
+      throw new Error("offline");
+    });
+
+    expect(added(page)).toEqual([]);
+    expect(page.querySelectorAll("#pubList .pub-entry").length).toBeGreaterThan(40);
+    expect(page.getElementById("orcidStatus")?.textContent).toContain("saved list");
   });
 });

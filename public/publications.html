@@ -92,8 +92,9 @@
     backdrop-filter: blur(4px);
     display: inline-flex; align-items: center; gap: 6px;
   }
-  .hero-badge a { color: #fff; }
-  .hero-badge:hover { background: rgba(255,255,255,.18); }
+  .hero-badge.current { border-color: var(--accent); background: rgba(201,162,39,.28); }
+  .hero-badge:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  a.hero-badge:hover { background: rgba(255,255,255,.18); color: #fff; }
   .orcid-icon {
     width: 16px; height: 16px; display: inline-block; vertical-align: middle;
   }
@@ -341,6 +342,7 @@
   @media (max-width: 640px) {
     .hero-inner { flex-direction: column; text-align: center; }
     .hero-avatar { margin: 0 auto; }
+    .hero-text { flex: 0 1 auto; }
     .hero-badges { justify-content: center; }
     .hero-text h1 { font-size: 26px; }
     .pub-entry { flex-direction: column; gap: 8px; padding: 16px; }
@@ -362,37 +364,14 @@
   <div class="hero-inner">
     <div class="hero-avatar"><img src="/__l5e/assets-v1/beb362df-b11c-4922-a8c6-d6418a1e3f06/raouf-roshdy-portrait.jpg" alt="Dr. Raouf Roshdy" width="120" height="120"></div>
     <div class="hero-text">
-      <h1>Raouf Roshdy, MD</h1>
-      <div class="title-line">Obstetrician-Gynecologist · Medical AI Researcher · Reproductive Health Consultant</div>
-      <div class="affil">Egypt Health Foundation, Cairo, Egypt</div>
-      <div class="hero-badges">
-        <span class="hero-badge">
-          <svg class="orcid-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM72.4 70.7c5.6 0 10.2 4.6 10.2 10.2s-4.6 10.2-10.2 10.2-10.2-4.6-10.2-10.2 4.6-10.2 10.2-10.2zM64 105.5h17v87.5H64v-87.5zm44.4 0h16.3v11.9h.2c2.3-4 7.8-12.3 19.2-12.3 12.7 0 22 8.3 22 26.2v61.7h-17v-56.8c0-8.4-3-14.2-10.5-14.2-5.7 0-9.1 3.8-10.6 7.5-.5 1.3-.7 3.2-.7 5.1v58.4h-17v-87.5z"/></svg>
-          <a href="https://orcid.org/0009-0001-4841-1656" target="_blank" rel="noopener">ORCID 0009-0001-4841-1656</a>
-        </span>
-        <span class="hero-badge">
-          <a href="https://scholar.google.com/citations?user=oyjPJq8AAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar ↗</a>
-        </span>
-        <span class="hero-badge">
-          <a href="https://www.researchgate.net/profile/Raouf-Roshdy" target="_blank" rel="noopener">ResearchGate ↗</a>
-        </span>
-        <span class="hero-badge">
-          <svg class="orcid-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
-          <a href="https://www.linkedin.com/in/raouf-roshdy-a6a49284/" target="_blank" rel="noopener">LinkedIn ↗</a>
-        </span>
-        <span class="hero-badge">
-          <a href="/ai-projects">AI Medical Projects ↗</a>
-        </span>
-        <span class="hero-badge">
-          <a href="/conferences" target="_top">Conferences 2026 ↗</a>
-        </span>
-        <span class="hero-badge">
-          <a href="https://egypthealth.net/en/%D8%A7%D9%86%D8%B6%D9%85%D8%A7%D9%85-%D8%AF%D9%83%D8%AA%D9%88%D8%B1-%D8%B1%D8%A4%D9%88%D9%81-%D8%B1%D8%B4%D8%AF%D9%8A-%D8%A7%D9%84%D9%8A-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%85%D9%86%D8%A7%D8%A1-%D9%85/" target="_blank" rel="noopener noreferrer">Egypt Health Foundation ↗</a>
-        </span>
-        <span class="hero-badge">
-          <a href="/editor" target="_top">Update Publications ↗</a>
-        </span>
-      </div>
+      <h1>Scientific Publications</h1>
+      <div class="affil">Raouf Roshdy, MD · Egypt Health Foundation, Cairo, Egypt</div>
+      <nav class="hero-badges" aria-label="Site pages">
+        <a class="hero-badge" href="/" target="_top">Home</a>
+        <a class="hero-badge current" href="/publications" target="_top" aria-current="page">Publications</a>
+        <a class="hero-badge" href="/ai-projects" target="_top">AI Medical Projects</a>
+        <a class="hero-badge" href="/conferences" target="_top">Conferences 2026</a>
+      </nav>
     </div>
   </div>
 </header>
@@ -441,7 +420,7 @@
         <span class="chip" data-filter="software">Apps</span>
       </div>
     </div>
-    <div class="result-count" id="count">Showing <b id="countNum">41</b> of <span id="countTotal">41</span> publications and <span id="countApps">12</span> apps</div>
+    <div class="result-count" id="count">Showing <b id="countNum">41</b> of <span id="countTotal">41</span> publications and <span id="countApps">12</span> apps<span id="orcidStatus" role="status"></span></div>
   </section>
 
   <div class="pub-list" id="pubList">
@@ -1311,7 +1290,7 @@
   <div>Sourced from ORCID, journal platforms and preprint servers · Deduplicated · Updated December 2026</div>
   <div><a href="https://www.linkedin.com/in/raouf-roshdy-a6a49284/" target="_blank" rel="noopener">LinkedIn ↗</a> · <a href="https://github.com/roroleaks" target="_blank" rel="noopener">GitHub ↗</a></div>
   <div class="foot-orcid">
-    <svg class="orcid-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zM72.4 70.7c5.6 0 10.2 4.6 10.2 10.2s-4.6 10.2-10.2 10.2-10.2-4.6-10.2-10.2 4.6-10.2 10.2-10.2zM64 105.5h17v87.5H64v-87.5zm44.4 0h16.3v11.9h.2c2.3-4 7.8-12.3 19.2-12.3 12.7 0 22 8.3 22 26.2v61.7h-17v-56.8c0-8.4-3-14.2-10.5-14.2-5.7 0-9.1 3.8-10.6 7.5-.5 1.3-.7 3.2-.7 5.1v58.4h-17v-87.5z"/></svg>
+    <svg class="orcid-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg>
     <a href="https://orcid.org/0009-0001-4841-1656" target="_blank" rel="noopener">orcid.org/0009-0001-4841-1656</a>
   </div>
 </footer>
@@ -1460,7 +1439,7 @@
     typeBadge.textContent = labels[type];
     const yearBadge = document.createElement('span');
     yearBadge.className = 'year-badge';
-    yearBadge.textContent = year;
+    yearBadge.textContent = item.month ? `${year}-${item.month}` : year || 'n.d.';
     meta.append(typeBadge, yearBadge);
 
     const titleNode = document.createElement('h3');
@@ -1542,6 +1521,126 @@
     return entry;
   }
 
+  // ORCID: read on every page load, so a new work shows up without anyone updating the site.
+  // The matching rules mirror scripts/update_publications.py.
+  const ORCID_WORKS = 'https://pub.orcid.org/v3.0/0009-0001-4841-1656/works';
+  const REPOSITORY_DOI = /^10\.(5281|6084|13140|17605)\//;
+  const ORCID_TYPES = {
+    'journal-article': 'journal-article',
+    preprint: 'preprint',
+    'conference-paper': 'conference-paper',
+    'conference-abstract': 'conference-paper',
+    'conference-poster': 'poster',
+    software: 'software'
+  };
+
+  function decodeText(value) {
+    return new DOMParser().parseFromString(String(value || ''), 'text/html').documentElement.textContent.replace(/\s+/g, ' ').trim();
+  }
+
+  function cleanTitle(value) {
+    return decodeText(value)
+      .replace(/^review article copyright (© )?all rights are reserved by raouf roshdy\s*/i, '')
+      .replace(/^(untitled\s+|(untitled|title)\s*[:-]\s*)/i, '');
+  }
+
+  function plainTitle(value) {
+    return cleanTitle(value).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  // Share of characters two titles have in common, in order (0 to 1).
+  function similarity(a, b) {
+    const common = (a1, a2, b1, b2) => {
+      let best = 0, bestA = 0, bestB = 0;
+      let previous = [];
+      for (let i = a1; i < a2; i++) {
+        const row = [];
+        for (let j = b1; j < b2; j++) {
+          if (a[i] !== b[j]) continue;
+          row[j] = (previous[j - 1] || 0) + 1;
+          if (row[j] > best) { best = row[j]; bestA = i - best + 1; bestB = j - best + 1; }
+        }
+        previous = row;
+      }
+      return best && best + common(a1, bestA, b1, bestB) + common(bestA + best, a2, bestB + best, b2);
+    };
+    return (2 * common(0, a.length, 0, b.length)) / (a.length + b.length);
+  }
+
+  function sameTitle(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    if (Math.min(a.length, b.length) >= 25 && (a.includes(b) || b.includes(a))) return true;
+    // Too different in length to reach the limit below.
+    if ((2 * Math.min(a.length, b.length)) / (a.length + b.length) < 0.78) return false;
+    return similarity(a, b) >= 0.78;
+  }
+
+  function repositoryName(title) {
+    return decodeText(title).split(':')[0].trim().toLowerCase();
+  }
+
+  function parseOrcid(data) {
+    return (Array.isArray(data?.group) ? data.group : []).flatMap(group => {
+      const summaries = group['work-summary'] || [];
+      const idsOf = work => (work['external-ids']?.['external-id'] || []).filter(id => id['external-id-type'] === 'doi');
+      const ownDoi = work => idsOf(work).find(id => id['external-id-relationship'] === 'self');
+      const work = summaries.find(ownDoi) || summaries[0];
+      const title = cleanTitle(work?.title?.title?.value);
+      if (!title) return [];
+      const dois = [...new Set(summaries.flatMap(idsOf).map(id => cleanDoi(id['external-id-value'])).filter(Boolean))];
+      const doi = cleanDoi((ownDoi(work) || idsOf(work)[0])?.['external-id-value']);
+      const venue = decodeText(work['journal-title']?.value);
+      let type = ORCID_TYPES[work.type] || 'other';
+      // A deposit in a repository is not a journal article unless a journal is named.
+      if (type === 'journal-article' && !venue && (!doi || REPOSITORY_DOI.test(doi))) type = 'other';
+      const date = work['publication-date'];
+      return [{
+        title, type, venue, doi, dois,
+        url: work.url?.value || (doi ? `https://doi.org/${doi}` : ''),
+        publication_year: date?.year?.value || '',
+        month: date?.year?.value && date?.month?.value ? date.month.value.padStart(2, '0') : ''
+      }];
+    });
+  }
+
+  function isShown(work, shown) {
+    const url = work.url.toLowerCase().replace(/\/$/, '');
+    const title = plainTitle(work.title);
+    return shown.some(({ entry, keys }) => {
+      if (work.dois.some(doi => keys.has(`doi:${doi}`))) return true;
+      if (url && Array.from(entry.querySelectorAll('.pub-link')).some(link => link.href.toLowerCase().replace(/\/$/, '') === url)) return true;
+      const shownTitle = entry.querySelector('.pub-title').textContent;
+      if (work.type === 'software') return repositoryName(work.title) === repositoryName(shownTitle);
+      return entry.dataset.type !== 'software' && sameTitle(title, plainTitle(shownTitle));
+    });
+  }
+
+  let savedRows = [];
+  let orcidWorks = [];
+
+  async function readOrcid() {
+    const status = document.getElementById('orcidStatus');
+    if (typeof window.fetch !== 'function') return;
+    status.textContent = ' · Checking ORCID…';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await window.fetch(ORCID_WORKS, {
+        headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`ORCID answered ${response.status}`);
+      orcidWorks = parseOrcid(await response.json());
+      syncPublications(savedRows);
+      status.textContent = ' · Up to date with ORCID';
+    } catch (error) {
+      console.warn('Could not read ORCID; showing the saved list.', error);
+      status.textContent = ' · ORCID could not be reached, showing the saved list';
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   const builtInEntries = [...entriesIn(list), ...entriesIn(softwareList)];
 
   function syncPublications(publications) {
@@ -1561,6 +1660,13 @@
         match.replaced = true;
         keys.forEach(key => match.keys.add(key));
       }
+    });
+    orcidWorks.forEach(work => {
+      if (isShown(work, shown)) return;
+      const entry = createPublication(work);
+      delete entry.dataset.databasePublication;
+      entry.dataset.orcidPublication = 'true';
+      shown.push({ entry, keys: new Set([...entryKeys(entry), ...work.dois.map(doi => `doi:${doi}`)]), replaced: true });
     });
     shown.forEach(({ entry }) => (entry.dataset.type === 'software' ? softwareList : list).append(entry));
     sortAndNumber(list);
@@ -1605,12 +1711,14 @@
   window.addEventListener('message', event => {
     if (event.origin !== window.location.origin || event.source !== window.parent) return;
     if (event.data?.type === 'publications:sync') {
-      syncPublications(event.data.publications);
+      savedRows = event.data.publications;
+      syncPublications(savedRows);
       window.parent.postMessage({ type: 'publications:shown' }, window.location.origin);
     }
   });
   window.parent.postMessage({ type: 'publications:ready' }, window.location.origin);
   applyFilters();
+  readOrcid();
 })();
 </script>
 </body>

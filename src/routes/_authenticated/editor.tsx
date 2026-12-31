@@ -278,7 +278,7 @@ function PublicationEditor() {
           <p className="font-semibold">Raouf Roshdy, MD <span className="font-normal text-primary-foreground/75">/ Publications</span></p>
           <div className="flex items-center gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link to="/"><ArrowLeft aria-hidden="true" /> Public page</Link>
+              <Link to="/publications"><ArrowLeft aria-hidden="true" /> Public page</Link>
             </Button>
             <Button type="button" variant="ghost" size="icon" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}>
               <LogOut aria-hidden="true" />
@@ -400,7 +400,7 @@ function PublicationEditor() {
                 </Button>
                 {notice?.kind === "success" && (
                   <Button asChild type="button" variant="outline">
-                    <Link to="/">View public page <ExternalLink aria-hidden="true" /></Link>
+                    <Link to="/publications">View public page <ExternalLink aria-hidden="true" /></Link>
                   </Button>
                 )}
               </div>
