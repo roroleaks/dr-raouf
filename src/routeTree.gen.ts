@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AiProjectsRouteImport } from './routes/ai-projects'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConferencesRouteImport } from './routes/conferences'
 import { Route as AuthenticatedEditorRouteImport } from './routes/_authenticated/editor'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
@@ -35,6 +36,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConferencesRoute = ConferencesRouteImport.update({
+  id: '/conferences',
+  path: '/conferences',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedEditorRoute = AuthenticatedEditorRouteImport.update({
   id: '/editor',
   path: '/editor',
@@ -50,6 +56,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai-projects': typeof AiProjectsRoute
   '/auth': typeof AuthRouteWithChildren
+  '/conferences': typeof ConferencesRoute
   '/editor': typeof AuthenticatedEditorRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
@@ -57,6 +64,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ai-projects': typeof AiProjectsRoute
   '/auth': typeof AuthRouteWithChildren
+  '/conferences': typeof ConferencesRoute
   '/editor': typeof AuthenticatedEditorRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
@@ -66,20 +74,34 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ai-projects': typeof AiProjectsRoute
   '/auth': typeof AuthRouteWithChildren
+  '/conferences': typeof ConferencesRoute
   '/_authenticated/editor': typeof AuthenticatedEditorRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ai-projects' | '/auth' | '/editor' | '/auth/callback'
+  fullPaths:
+    | '/'
+    | '/ai-projects'
+    | '/auth'
+    | '/conferences'
+    | '/editor'
+    | '/auth/callback'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ai-projects' | '/auth' | '/editor' | '/auth/callback'
+  to:
+    | '/'
+    | '/ai-projects'
+    | '/auth'
+    | '/conferences'
+    | '/editor'
+    | '/auth/callback'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/ai-projects'
     | '/auth'
+    | '/conferences'
     | '/_authenticated/editor'
     | '/auth/callback'
   fileRoutesById: FileRoutesById
@@ -89,6 +111,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AiProjectsRoute: typeof AiProjectsRoute
   AuthRoute: typeof AuthRouteWithChildren
+  ConferencesRoute: typeof ConferencesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -119,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conferences': {
+      id: '/conferences'
+      path: '/conferences'
+      fullPath: '/conferences'
+      preLoaderRoute: typeof ConferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/editor': {
@@ -164,6 +194,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AiProjectsRoute: AiProjectsRoute,
   AuthRoute: AuthRouteWithChildren,
+  ConferencesRoute: ConferencesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
