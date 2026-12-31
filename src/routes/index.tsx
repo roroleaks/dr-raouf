@@ -89,6 +89,9 @@ function Home() {
           );
         })}
       </nav>
+      <footer>
+        Contact Me: <a href="mailto:rroshdy@egypthealth.net">rroshdy@egypthealth.net</a>
+      </footer>
     </main>
   );
 }

@@ -551,6 +551,17 @@
   outline: 3px solid var(--conf-accent);
   outline-offset: 2px;
 }
+.home-page footer {
+  margin-top: 32px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.home-page footer a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .home-page nav svg {
   width: 28px;
   height: 28px;
