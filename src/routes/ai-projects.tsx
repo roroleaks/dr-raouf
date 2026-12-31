@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { zenodoSoftware } from "@/lib/projects";
+import { SiteHero } from "@/components/SiteHero";
 import { ProjectAsk } from "@/components/ProjectAsk";
 import suiteScreenshot from "@/assets/roshdy-med-suite-screenshot.png.asset.json";
 
@@ -28,15 +29,9 @@ const zenodoPublications = [
 function AiProjects() {
   return (
     <div className="medical-projects min-h-screen bg-background text-foreground">
-      <header className="bg-primary px-6 py-10 text-center text-primary-foreground">
-        <h1 className="text-3xl font-bold">AI Medical Projects</h1>
-        <p className="mt-2 text-sm text-primary-foreground/80">
-          Raouf Roshdy, MD · Clinical AI & Biomedical Research ·{" "}
-          <a href="https://www.linkedin.com/in/raouf-roshdy-a6a49284/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-            LinkedIn <ArrowUpRight aria-hidden="true" className="inline h-4 w-4" />
-          </a>
-        </p>
-      </header>
+      <SiteHero title="AI Medical Projects" current="/ai-projects">
+        Raouf Roshdy, MD · Clinical AI & Biomedical Research
+      </SiteHero>
 
       <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
         <section aria-labelledby="zenodo-title">
@@ -130,7 +125,7 @@ function AiProjects() {
 
         <p className="mt-8 text-center text-sm">
           <Button asChild variant="link">
-            <Link to="/"><ArrowLeft aria-hidden="true" /> Back to Scientific Publications</Link>
+            <Link to="/"><ArrowLeft aria-hidden="true" /> Back to home</Link>
           </Button>
         </p>
       </main>
