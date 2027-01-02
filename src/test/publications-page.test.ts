@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 // @ts-expect-error jsdom ships no type declarations
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -112,6 +112,25 @@ describe("public publications page", () => {
     expect(stat("Publications")).toBe(String(titles("#pubList").length));
     expect(stat("Apps & Software")).toBe(String(titles("#softwareList").length));
   };
+
+  it("shows one icon on every app and none on papers", () => {
+    const check = () => {
+      for (const entry of doc.querySelectorAll("#softwareList .pub-entry")) {
+        const icons = entry.querySelectorAll(".app-icon");
+        expect(icons).toHaveLength(1);
+        expect(entry.lastElementChild).toBe(icons[0]);
+        const src = icons[0]?.getAttribute("src");
+        if (src) expect(existsSync(`public${src}`)).toBe(true);
+      }
+      expect(doc.querySelectorAll("#pubList .app-icon")).toHaveLength(0);
+      const letters = [...doc.querySelectorAll(".app-icon-letter")].map((n) => n.textContent);
+      return letters;
+    };
+    expect(check()).toEqual(["L"]);
+    sync(rows);
+    expect(check()).toEqual(expect.arrayContaining(["L", "A"]));
+    sync([]);
+  });
 
   it("lists each work once, newest first, with apps kept apart", checkList);
 

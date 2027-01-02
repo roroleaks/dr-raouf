@@ -242,6 +242,18 @@
     line-height: 1.2;
   }
   .pub-body { flex: 1; min-width: 0; }
+  .app-icon {
+    flex: 0 0 auto; align-self: center;
+    width: 112px; height: 112px;
+    border-radius: 22%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--border), var(--shadow);
+  }
+  .app-icon-letter {
+    display: flex; align-items: center; justify-content: center;
+    background: var(--primary); color: #fff;
+    font-size: 48px; font-weight: 700;
+  }
   .pub-meta-top {
     display: flex; gap: 8px; align-items: center;
     margin-bottom: 6px;
@@ -347,6 +359,9 @@
     .hero-text h1 { font-size: 26px; }
     .pub-entry { flex-direction: column; gap: 8px; padding: 16px; }
     .pub-num { display: none; }
+    .pub-entry[data-type="software"] { flex-direction: row; gap: 14px; }
+    .app-icon { align-self: flex-start; width: 72px; height: 72px; }
+    .app-icon-letter { font-size: 32px; }
     .container { padding: 28px 16px 60px; }
     .stats-inner { gap: 20px; }
   }
@@ -1643,6 +1658,48 @@
 
   const builtInEntries = [...entriesIn(list), ...entriesIn(softwareList)];
 
+  // App icons, by the name of the app's GitHub repository.
+  const appIcons = {
+    sysrevai: 'sysrevai',
+    'scidraft-ai': 'scidraft-ai',
+    preppt: 'preppt',
+    aimed: 'aimed',
+    rorogpt: 'rorogpt',
+    aifv: 'aifv',
+    aivf: 'aifv',
+    'aipico-app': 'aipico',
+    aipico: 'aipico',
+    'clinical-question-app': 'aipico',
+    'ehc-obgyn-guidelines': 'ehc-obgyn-guidelines',
+    'free-ai-tracker': 'free-ai-tracker',
+    'ams-eg': 'ams-eg'
+  };
+
+  // Shows the app's icon on the right of its card, or its first letter when there is no icon.
+  function addAppIcon(entry) {
+    entry.querySelector('.app-icon')?.remove();
+    if (entry.dataset.type !== 'software') return;
+    const title = entry.querySelector('.pub-title').textContent.trim();
+    const links = Array.from(entry.querySelectorAll('.pub-link'), link => link.href).join(' ');
+    const repository = `${title} ${links}`.match(/roroleaks\/([\w.-]+)/i)?.[1].toLowerCase();
+    const file = Object.prototype.hasOwnProperty.call(appIcons, repository) ? appIcons[repository] : null;
+    const icon = document.createElement(file ? 'img' : 'div');
+    icon.className = 'app-icon';
+    if (file) {
+      icon.src = `/app-icons/${file}.webp`;
+      icon.alt = '';
+      icon.width = 112;
+      icon.height = 112;
+    } else {
+      icon.classList.add('app-icon-letter');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = title.replace(/^roroleaks\/[^:]*:\s*/i, '').charAt(0).toUpperCase();
+    }
+    entry.append(icon);
+  }
+
+  builtInEntries.forEach(addAppIcon);
+
   function syncPublications(publications) {
     [...entriesIn(list), ...entriesIn(softwareList)].forEach(entry => entry.remove());
     const rows = Array.isArray(publications)
@@ -1668,7 +1725,10 @@
       entry.dataset.orcidPublication = 'true';
       shown.push({ entry, keys: new Set([...entryKeys(entry), ...work.dois.map(doi => `doi:${doi}`)]), replaced: true });
     });
-    shown.forEach(({ entry }) => (entry.dataset.type === 'software' ? softwareList : list).append(entry));
+    shown.forEach(({ entry }) => {
+      addAppIcon(entry);
+      (entry.dataset.type === 'software' ? softwareList : list).append(entry);
+    });
     sortAndNumber(list);
     sortAndNumber(softwareList);
     applyFilters();
