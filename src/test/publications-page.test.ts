@@ -126,9 +126,9 @@ describe("public publications page", () => {
       const letters = [...doc.querySelectorAll(".app-icon-letter")].map((n) => n.textContent);
       return letters;
     };
-    expect(check()).toEqual(["L"]);
+    expect(check()).toEqual([]);
     sync(rows);
-    expect(check()).toEqual(expect.arrayContaining(["L", "A"]));
+    expect(check()).toEqual(["A"]);
     sync([]);
   });
 
