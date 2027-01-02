@@ -139,9 +139,32 @@ def pick_summary(group: dict):
     return best
 
 
+def is_figshare(value) -> bool:
+    """Figshare closed the account, so its links and DOIs are dead."""
+    return bool(re.search(r"figshare|(^|/)10\.6084/", str(value or ""), re.I))
+
+
+def without_figshare(group: dict) -> dict:
+    """Drop Figshare DOIs, and records that point nowhere else."""
+    kept = []
+    for s in group.get("work-summary") or []:
+        ext = (s.get("external-ids") or {}).get("external-id") or []
+        live = [e for e in ext if not is_figshare(e.get("external-id-value"))]
+        if is_figshare((s.get("url") or {}).get("value")) or (ext and not live):
+            continue
+        s = {**s, "external-ids": {"external-id": live}}
+        journal = (s.get("journal-title") or {}).get("value") or ""
+        # ResearchGate gives its uploads the journal name "Unpublished".
+        if is_figshare(journal) or journal.strip().lower() == "unpublished":
+            s["journal-title"] = None
+        kept.append(s)
+    return {**group, "work-summary": kept}
+
+
 def parse_orcid_works(data: dict):
     works = []
     for group in data.get("group") or []:
+        group = without_figshare(group)
         s = pick_summary(group)
         if not s:
             continue
@@ -251,6 +274,8 @@ def correct_type(work: dict) -> None:
         and (not work["doi"] or REPOSITORY_DOI.match(work["doi"]))
     ):
         work["type"] = "other"
+    if not work["journal"]:
+        work["journal"] = "ResearchGate" if work["doi"].startswith("10.13140/") else ""
 
 
 def fuzzy(a: str, b: str) -> float:
@@ -449,7 +474,7 @@ def update_stats(html: str) -> str:
         "Publications": str(total),
         "Journal Articles": str(types.count("journal-article")),
         "Preprints": str(types.count("preprint")),
-        "Reports &amp; Conference": str(sum(types.count(t) for t in ("other", "registration", "conference-paper", "poster"))),
+        "Reports &amp; Conference": str(sum(types.count(t) for t in ("other", "presentation", "registration", "conference-paper", "poster"))),
         "Apps &amp; Software": str(apps),
     }
     for label, value in counts.items():

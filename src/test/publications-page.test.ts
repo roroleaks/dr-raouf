@@ -113,6 +113,55 @@ describe("public publications page", () => {
     expect(stat("Apps & Software")).toBe(String(titles("#softwareList").length));
   };
 
+  it("never presents a ResearchGate upload as a journal article", () => {
+    const uploads = [...doc.querySelectorAll<HTMLElement>("#pubList .pub-entry")].filter((entry) =>
+      entry.querySelector(".doi")?.textContent?.includes("10.13140/"),
+    );
+    expect(uploads.length).toBeGreaterThan(15);
+    for (const entry of uploads) {
+      expect(entry.dataset["type"]).not.toBe("journal-article");
+      expect(entry.querySelector(".pub-venue")?.textContent).toBe("ResearchGate");
+    }
+  });
+
+  it("names saved links by the site they open", () => {
+    sync(rows);
+    const icsi = [...doc.querySelectorAll("#pubList .pub-entry")].find((entry) =>
+      entry.textContent?.includes("Breaking Bad News"),
+    );
+    const labels = [...(icsi?.querySelectorAll(".pub-link") ?? [])].map((a) => a.textContent);
+    expect(labels).toEqual(["Publisher ↗", "Zenodo ↗"]);
+    sync([]);
+  });
+
+  it("never mentions Figshare, which closed the account", () => {
+    sync([
+      {
+        title: "A paper saved with a dead link",
+        type: "journal-article",
+        publication_year: 2026,
+        doi: "10.6084/m9.figshare.1",
+        url: "https://figshare.com/articles/1",
+      },
+    ]);
+    const entries = [...doc.querySelectorAll(".pub-entry")];
+    expect(entries.some((n) => n.textContent?.includes("saved with a dead link"))).toBe(true);
+    for (const entry of entries) expect(entry.outerHTML).not.toMatch(/figshare|10\.6084/i);
+    sync([]);
+  });
+
+  it("keeps a paper's screenshot when the editor replaces its details", () => {
+    const shots = () => [...doc.querySelectorAll("#pubList .pub-shot")];
+    const count = shots().length;
+    expect(count).toBeGreaterThanOrEqual(30);
+    for (const shot of shots()) expect(existsSync(`public${shot.getAttribute("src")}`)).toBe(true);
+    sync(rows);
+    // The OMRI registration exists only as a saved entry and brings its own screenshot.
+    expect(shots()).toHaveLength(count + 1);
+    for (const shot of shots()) expect(existsSync(`public${shot.getAttribute("src")}`)).toBe(true);
+    sync([]);
+  });
+
   it("shows one icon on every app and none on papers", () => {
     const check = () => {
       for (const entry of doc.querySelectorAll("#softwareList .pub-entry")) {
@@ -234,7 +283,6 @@ describe("live ORCID update", () => {
 
     expect(added(page)).toEqual([
       ["journal-article", "A brand new trial & its results", "2027-01"],
-      ["other", "Figshare deposit about something else", "2027-01"],
       ["software", "roroleaks/fresh-tool: v1", "2027-01"],
     ]);
     expect(page.querySelector("#pubList .pub-num")?.textContent).toBe("1");
