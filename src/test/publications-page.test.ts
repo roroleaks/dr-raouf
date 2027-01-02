@@ -270,6 +270,12 @@ describe("live ORCID update", () => {
       work("journal-article", "A brand new trial &amp; its results", "10.1000/new.1", "A Journal"),
       work("journal-article", "A Brand New Trial & Its Results", "10.1000/new.2", "A Journal"),
       work("journal-article", "Figshare deposit about something else", "10.6084/m9.figshare.1"),
+      // Replaced by the narrative overview, and must not return.
+      work(
+        "preprint",
+        "The Role of Artificial Intelligence in Infertility Management: A Systematic Review of Current Applications and Future Directions",
+        "10.13140/rg.2.2.29243.68642",
+      ),
       work("software", "roroleaks/fresh-tool: v1", "10.5281/zenodo.1"),
       // Already listed: by DOI, and by a slightly different title.
       work("journal-article", "Any title", "10.1186/S43043-026-00382-6", "Any journal"),
@@ -295,7 +301,7 @@ describe("live ORCID update", () => {
     });
 
     expect(added(page)).toEqual([]);
-    expect(page.querySelectorAll("#pubList .pub-entry").length).toBeGreaterThan(40);
+    expect(page.querySelectorAll("#pubList .pub-entry").length).toBeGreaterThanOrEqual(40);
     expect(page.getElementById("orcidStatus")?.textContent).toContain("saved list");
   });
 });

@@ -161,6 +161,12 @@ def without_figshare(group: dict) -> dict:
     return {**group, "work-summary": kept}
 
 
+# Still on ORCID, but replaced by the narrative overview of the same subject.
+REPLACED_WORK = re.compile(
+    r"role of artificial intelligence in infertility management: a systematic review", re.I
+)
+
+
 def parse_orcid_works(data: dict):
     works = []
     for group in data.get("group") or []:
@@ -169,7 +175,7 @@ def parse_orcid_works(data: dict):
         if not s:
             continue
         title = ((s.get("title") or {}).get("title") or {}).get("value") or ""
-        if not title.strip():
+        if not title.strip() or REPLACED_WORK.search(title):
             continue
         jtitle = ((s.get("journal-title") or {}).get("value")) or ""
         pdate = s.get("publication-date") or {}
